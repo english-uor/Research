@@ -1,1 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English Department Research Library 2017-2026</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #3b82f6;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-light: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    
+    /* Header */
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+      margin-bottom: 24px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    
+    h1 {
+      font-size: 1.5rem;
+      color: var(--primary);
+    }
+    
+    .subhead {
+      font-size: 0.9rem;
+      color: var(--text-light);
+      font-weight: normal;
+    }
+    
+    /* Admin Button */
+    .btn-admin {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    
+    .btn-admin:hover {
+      background: var(--primary-light);
+    }
+    
+    /* Search */
+    .search-box {
+      width: 100%;
+      margin: 16px 0 24px;
+      position: relative;
+    }
+    
+    .search-box input {
+      width: 100%;
+      padding: 12px 16px 12px 44px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 1rem;
+      background: var(--card);
+    }
+    
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-light);
+    }
+    
+    /* Main Categories */
+    .main-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    
+    .tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .tab.active {
+      background: var(--primary);
+      color: white;
+    }
+    
+    /* Filters */
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    
+    .filter-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-light);
+    }
+    
+    .filter-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      font-size: 0.95rem;
+    }
+    
+    /* Research Cards */
+    .research-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+    
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      transition: box-shadow 0.2s;
+    }
+    
+    .card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    
+    .card-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: #dbeafe;
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    
+    .card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+    
+    .card-meta {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      margin-bottom: 12px;
+    }
+    
+    .card-meta span {
+      display: inline-block;
+      margin-right: 12px;
+    }
+    
+    .card-link {
+      color: var(--primary-light);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    
+    /* Admin Panel */
+    #adminPanel {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      left: 20px;
+      max-width: 500px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      z-index: 100;
+    }
+    
+    #adminPanel h3 {
+      margin-bottom: 12px;
+    }
+    
+    .close-admin {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    
+    /* Mobile tweaks */
+    @media (max-width: 600px) {
+      h1 { font-size: 1.3rem; }
+      .filters { grid-template-columns: 1fr 1fr; }
+      .research-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <div>
+          <h1>Research Library</h1>
+          <div class="subhead">English Department | 2017 - 2026</div>
+        </div>
+        <button class="btn-admin" onclick="toggleAdmin()">Admin</button>
+      </div>
+    </div>
+  </header>
 
+  <main class="container">
+    <!-- Search -->
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search by title, author, keywords...">
+    </div>
+
+    <!-- Main Categories: Literature / Linguistics -->
+    <div class="main-tabs">
+      <button class="tab active" data-category="all">All</button>
+      <button class="tab" data-category="literature">Literature</button>
+      <button class="tab" data-category="linguistics">Linguistics</button>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters">
+      <div class="filter-group">
+        <label for="yearFilter">Year</label>
+        <select id="yearFilter">
+          <option value="">All Years</option>
+          <option value="2026">2026</option>
+          <option value="2025">2025</option>
+          <option value="2024">2024</option>
+          <option value="2023">2023</option>
+          <option value="2022">2022</option>
+          <option value="2021">2021</option>
+          <option value="2020">2020</option>
+          <option value="2019">2019</option>
+          <option value="2018">2018</option>
+          <option value="2017">2017</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="teacherFilter">Teacher/Supervisor</label>
+        <select id="teacherFilter">
+          <option value="">All Teachers</option>
+          <option value="dr-smith">Dr. Smith</option>
+          <option value="dr-johnson">Dr. Johnson</option>
+          <option value="prof-lee">Prof. Lee</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="topicFilter">Topic</label>
+        <select id="topicFilter">
+          <option value="">All Topics</option>
+          <option value="grammar">Grammar</option>
+          <option value="phonetics">Phonetics</option>
+          <option value="syntax">Syntax</option>
+          <option value="poetry">Poetry</option>
+          <option value="novel">Novel</option>
+          <option value="drama">Drama</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Research Cards -->
+    <div class="research-grid" id="researchGrid">
+      <!-- Example Card 1 -->
+      <div class="card" data-category="linguistics" data-year="2024" data-teacher="dr-smith" data-topic="grammar">
+        <div class="card-tag">Linguistics</div>
+        <h3>Modern Approaches to English Grammar Teaching</h3>
+        <div class="card-meta">
+          <span>2024</span>
+          <span>Dr. Smith</span>
+          <span>Grammar</span>
+        </div>
+        <a href="#" class="card-link">View PDF →</a>
+      </div>
+      
+      <!-- Example Card 2 -->
+      <div class="card" data-category="literature" data-year="2023" data-teacher="dr-johnson" data-topic="poetry">
+        <div class="card-tag">Literature</div>
+        <h3>Symbolism in 21st Century Poetry</h3>
+        <div class="card-meta">
+          <span>2023</span>
+          <span>Dr. Johnson</span>
+          <span>Poetry</span>
+        </div>
+        <a href="#" class="card-link">View PDF →</a>
+      </div>
+      
+      <!-- Example Card 3 -->
+      <div class="card" data-category="linguistics" data-year="2022" data-teacher="prof-lee" data-topic="phonetics">
+        <div class="card-tag">Linguistics</div>
+        <h3>Phonetic Shifts in Kurdish-English Bilinguals</h3>
+        <div class="card-meta">
+          <span>2022</span>
+          <span>Prof. Lee</span>
+          <span>Phonetics</span>
+        </div>
+        <a href="#" class="card-link">View PDF →</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Admin Panel -->
+  <div id="adminPanel">
+    <button class="close-admin" onclick="toggleAdmin()">×</button>
+    <h3>Admin Panel</h3>
+    <p style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 12px;">
+      Use this panel to add new research, manage categories, or edit entries.
+    </p>
+    <button class="btn-admin" style="width: 100%; margin-top: 8px;">Add New Research</button>
+  </div>
+
+  <script>
+    // Basic filtering logic
+    const tabs = document.querySelectorAll('.tab');
+    const cards = document.querySelectorAll('.card');
+    const searchInput = document.getElementById('searchInput');
+    const yearFilter = document.getElementById('yearFilter');
+    const teacherFilter = document.getElementById('teacherFilter');
+    const topicFilter = document.getElementById('topicFilter');
+    
+    let activeCategory = 'all';
+    
+    function filterCards() {
+      const searchTerm = searchInput.value.toLowerCase();
+      const year = yearFilter.value;
+      const teacher = teacherFilter.value;
+      const topic = topicFilter.value;
+      
+      cards.forEach(card => {
+        const matchesCategory = activeCategory === 'all' || card.dataset.category === activeCategory;
+        const matchesSearch = card.textContent.toLowerCase().includes(searchTerm);
+        const matchesYear = !year || card.dataset.year === year;
+        const matchesTeacher = !teacher || card.dataset.teacher === teacher;
+        const matchesTopic = !topic || card.dataset.topic === topic;
+        
+        if (matchesCategory && matchesSearch && matchesYear && matchesTeacher && matchesTopic) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+    
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        activeCategory = tab.dataset.category;
+        filterCards();
+      });
+    });
+    
+    [searchInput, yearFilter, teacherFilter, topicFilter].forEach(el => {
+      el.addEventListener('input', filterCards);
+      el.addEventListener('change', filterCards);
+    });
+    
+    function toggleAdmin() {
+      const panel = document.getElementById('adminPanel');
+      panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+    }
+  </script>
+</body>
+  </html>
