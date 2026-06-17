@@ -1,2379 +1,1194 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>English Department Research Library</title>
-
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- jsPDF for client-side PDF generation -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
-  <!-- YouTube IFrame API -->
-  <script src="https://www.youtube.com/iframe_api"></script>
-
-  <style>
-    /* =============================================
-       CSS CUSTOM PROPERTIES & DESIGN TOKENS
-       ============================================= */
-    :root {
-      --navy:       #0f172a;
-      --navy-800:   #1e293b;
-      --navy-700:   #334155;
-      --indigo:     #4f46e5;
-      --indigo-400: #818cf8;
-      --indigo-600: #4338ca;
-      --slate-100:  #f1f5f9;
-      --slate-200:  #e2e8f0;
-      --slate-300:  #cbd5e1;
-      --slate-400:  #94a3b8;
-      --slate-500:  #64748b;
-      --slate-600:  #475569;
-      --slate-700:  #334155;
-      --white:      #ffffff;
-      --success:    #10b981;
-      --warning:    #f59e0b;
-      --danger:     #ef4444;
-
-      /* Semantic tokens (light mode) */
-      --bg-base:        #f8fafc;
-      --bg-card:        rgba(255,255,255,0.85);
-      --bg-glass:       rgba(255,255,255,0.7);
-      --border:         rgba(15,23,42,0.08);
-      --border-strong:  rgba(15,23,42,0.15);
-      --text-primary:   #0f172a;
-      --text-secondary: #475569;
-      --text-muted:     #94a3b8;
-      --shadow-sm:      0 1px 3px rgba(15,23,42,0.08), 0 1px 2px rgba(15,23,42,0.06);
-      --shadow-md:      0 4px 16px rgba(15,23,42,0.12), 0 2px 6px rgba(15,23,42,0.08);
-      --shadow-lg:      0 20px 40px rgba(15,23,42,0.18), 0 8px 16px rgba(15,23,42,0.1);
-      --radius-sm:      6px;
-      --radius-md:      12px;
-      --radius-lg:      18px;
-      --radius-xl:      24px;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg-base:        #0a0f1e;
-        --bg-card:        rgba(30,41,59,0.9);
-        --bg-glass:       rgba(15,23,42,0.8);
-        --border:         rgba(255,255,255,0.07);
-        --border-strong:  rgba(255,255,255,0.14);
-        --text-primary:   #f1f5f9;
-        --text-secondary: #94a3b8;
-        --text-muted:     #475569;
-        --shadow-sm:      0 1px 3px rgba(0,0,0,0.3);
-        --shadow-md:      0 4px 16px rgba(0,0,0,0.4);
-        --shadow-lg:      0 20px 40px rgba(0,0,0,0.6), 0 8px 16px rgba(0,0,0,0.4);
-      }
-    }
-
-    /* =============================================
-       RESET & BASE
-       ============================================= */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      font-size: 15px;
-      line-height: 1.6;
-      color: var(--text-primary);
-      background-color: var(--bg-base);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    /* Background image with blur overlay */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image: url('https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=1800&q=60&auto=format');
-      background-size: cover;
-      background-position: center;
-      filter: blur(3px) brightness(0.35);
-      z-index: -2;
-      transform: scale(1.05);
-    }
-
-    /* Dark tint overlay */
-    body::after {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background: linear-gradient(
-        160deg,
-        rgba(15,23,42,0.82) 0%,
-        rgba(79,70,229,0.12) 50%,
-        rgba(15,23,42,0.88) 100%
-      );
-      z-index: -1;
-    }
-
-    @media (prefers-color-scheme: light) {
-      body::before { filter: blur(4px) brightness(0.55) saturate(0.6); }
-      body::after {
-        background: linear-gradient(
-          160deg,
-          rgba(248,250,252,0.88) 0%,
-          rgba(79,70,229,0.06) 50%,
-          rgba(248,250,252,0.92) 100%
-        );
-      }
-    }
-
-    a { color: var(--indigo); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    button { cursor: pointer; font-family: inherit; }
-    input, select, textarea { font-family: inherit; }
-    img { max-width: 100%; }
-
-    /* =============================================
-       STICKY GLASS HEADER
-       ============================================= */
-    #header {
-      position: sticky;
-      top: 0;
-      z-index: 200;
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      background: var(--bg-glass);
-      border-bottom: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .header-inner {
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: 0 24px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      height: 68px;
-    }
-
-    .header-logo {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      flex-shrink: 0;
-    }
-
-    .header-logo-icon {
-      width: 40px;
-      height: 40px;
-      background: linear-gradient(135deg, var(--indigo), #7c3aed);
-      border-radius: var(--radius-sm);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      flex-shrink: 0;
-    }
-
-    .header-logo-text { line-height: 1.2; }
-    .header-logo-text strong {
-      display: block;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text-primary);
-      letter-spacing: -0.01em;
-    }
-    .header-logo-text span {
-      display: block;
-      font-size: 11px;
-      color: var(--text-secondary);
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .header-divider {
-      width: 1px;
-      height: 32px;
-      background: var(--border-strong);
-      flex-shrink: 0;
-    }
-
-    .header-stats {
-      display: flex;
-      gap: 20px;
-      flex: 1;
-    }
-
-    .stat-chip {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      color: var(--text-secondary);
-      font-weight: 500;
-      white-space: nowrap;
-    }
-
-    .stat-chip strong {
-      color: var(--text-primary);
-      font-weight: 700;
-    }
-
-    .stat-chip .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--indigo);
-      flex-shrink: 0;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    /* =============================================
-       BUTTONS
-       ============================================= */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 16px;
-      border-radius: var(--radius-sm);
-      font-size: 13px;
-      font-weight: 600;
-      border: none;
-      transition: all 0.15s ease;
-      white-space: nowrap;
-    }
-
-    .btn-primary {
-      background: var(--indigo);
-      color: #fff;
-    }
-    .btn-primary:hover { background: var(--indigo-600); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(79,70,229,0.4); }
-
-    .btn-secondary {
-      background: transparent;
-      color: var(--text-secondary);
-      border: 1px solid var(--border-strong);
-    }
-    .btn-secondary:hover { background: var(--border); color: var(--text-primary); }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--text-secondary);
-      padding: 8px 10px;
-    }
-    .btn-ghost:hover { background: var(--border); color: var(--text-primary); }
-
-    .btn-danger {
-      background: var(--danger);
-      color: #fff;
-    }
-    .btn-danger:hover { background: #dc2626; }
-
-    .btn-sm {
-      padding: 5px 10px;
-      font-size: 12px;
-    }
-
-    /* Favourite toggle button */
-    .btn-fav {
-      background: none;
-      border: none;
-      padding: 6px;
-      border-radius: var(--radius-sm);
-      font-size: 18px;
-      line-height: 1;
-      transition: transform 0.2s ease, color 0.15s;
-      color: var(--text-muted);
-      cursor: pointer;
-    }
-    .btn-fav:hover { transform: scale(1.2); color: #f43f5e; }
-    .btn-fav.active { color: #f43f5e; }
-
-    /* =============================================
-       MAIN LAYOUT
-       ============================================= */
-    #main {
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: 32px 24px 80px;
-    }
-
-    /* =============================================
-       FILTER BAR
-       ============================================= */
-    #filter-bar {
-      background: var(--bg-glass);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px 24px;
-      margin-bottom: 28px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .filter-row-1 {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    .search-wrap {
-      position: relative;
-      flex: 1;
-      min-width: 200px;
-    }
-
-    .search-wrap .search-icon {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted);
-      font-size: 16px;
-      pointer-events: none;
-    }
-
-    #search-input {
-      width: 100%;
-      padding: 10px 12px 10px 38px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text-primary);
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    #search-input:focus {
-      border-color: var(--indigo);
-      box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
-    }
-    #search-input::placeholder { color: var(--text-muted); }
-
-    /* Category segmented control */
-    .seg-control {
-      display: flex;
-      background: var(--border);
-      border-radius: var(--radius-sm);
-      padding: 3px;
-      gap: 2px;
-      flex-shrink: 0;
-    }
-
-    .seg-btn {
-      padding: 7px 14px;
-      border-radius: 4px;
-      font-size: 13px;
-      font-weight: 600;
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      transition: all 0.15s;
-      cursor: pointer;
-    }
-    .seg-btn.active {
-      background: var(--bg-card);
-      color: var(--text-primary);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .filter-row-2 {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .filter-select {
-      padding: 8px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text-primary);
-      font-size: 13px;
-      font-weight: 500;
-      outline: none;
-      cursor: pointer;
-      transition: border-color 0.15s;
-      min-width: 130px;
-    }
-    .filter-select:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
-
-    .filter-meta {
-      margin-left: auto;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-
-    #result-count {
-      font-size: 13px;
-      color: var(--text-secondary);
-      font-weight: 500;
-    }
-
-    #clear-filters {
-      font-size: 13px;
-      color: var(--indigo);
-      background: none;
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 4px 6px;
-      border-radius: 4px;
-      display: none;
-    }
-    #clear-filters:hover { background: rgba(79,70,229,0.08); }
-    #clear-filters.visible { display: inline-block; }
-
-    #sort-toggle {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text-secondary);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    #sort-toggle:hover { border-color: var(--indigo); color: var(--indigo); }
-
-    /* =============================================
-       PAPER CARDS GRID
-       ============================================= */
-    #paper-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-
-    @media (max-width: 1100px) { #paper-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 640px)  { #paper-grid { grid-template-columns: 1fr; } }
-
-    .paper-card {
-      background: var(--bg-card);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s;
-      position: relative;
-      outline: none;
-    }
-    .paper-card:hover, .paper-card:focus-within {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-md);
-      border-color: rgba(79,70,229,0.25);
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .card-badges {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 9px;
-      border-radius: 99px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .badge-literature {
-      background: rgba(79,70,229,0.12);
-      color: var(--indigo);
-      border: 1px solid rgba(79,70,229,0.2);
-    }
-    @media (prefers-color-scheme: dark) {
-      .badge-literature { background: rgba(129,140,248,0.15); color: var(--indigo-400); }
-    }
-
-    .badge-linguistics {
-      background: rgba(16,185,129,0.1);
-      color: #059669;
-      border: 1px solid rgba(16,185,129,0.2);
-    }
-    @media (prefers-color-scheme: dark) {
-      .badge-linguistics { background: rgba(16,185,129,0.15); color: #34d399; }
-    }
-
-    .badge-year {
-      background: rgba(245,158,11,0.1);
-      color: #d97706;
-      border: 1px solid rgba(245,158,11,0.2);
-      font-size: 11px;
-      padding: 3px 8px;
-    }
-    @media (prefers-color-scheme: dark) {
-      .badge-year { background: rgba(245,158,11,0.12); color: #fbbf24; }
-    }
-
-    .card-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text-primary);
-      line-height: 1.4;
-      letter-spacing: -0.01em;
-    }
-
-    .card-abstract {
-      font-size: 13px;
-      color: var(--text-secondary);
-      line-height: 1.65;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .card-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .card-meta-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .card-meta-row .icon { font-size: 14px; }
-
-    .card-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      gap: 8px;
-    }
-
-    /* =============================================
-       EMPTY STATE
-       ============================================= */
-    #empty-state {
-      display: none;
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 80px 24px;
-    }
-
-    #empty-state.visible { display: block; }
-
-    .empty-illustration {
-      font-size: 80px;
-      margin-bottom: 20px;
-      opacity: 0.5;
-    }
-
-    #empty-state h3 {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin-bottom: 8px;
-    }
-
-    #empty-state p {
-      font-size: 14px;
-      color: var(--text-secondary);
-      max-width: 320px;
-      margin: 0 auto 20px;
-    }
-
-    /* =============================================
-       MODALS
-       ============================================= */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(10,15,30,0.75);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      z-index: 500;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      animation: fadeIn 0.2s ease;
-      overflow-y: auto;
-    }
-
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-    .modal-box {
-      background: var(--bg-card);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
-      width: 100%;
-      max-width: 640px;
-      max-height: 90vh;
-      overflow-y: auto;
-      box-shadow: var(--shadow-lg);
-      animation: slideUp 0.25s ease;
-      position: relative;
-    }
-
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .modal-header {
-      padding: 28px 28px 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-    }
-
-    .modal-title {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--text-primary);
-      line-height: 1.3;
-      letter-spacing: -0.02em;
-    }
-
-    .modal-close {
-      background: var(--border);
-      border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-size: 18px;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      color: var(--text-secondary);
-      flex-shrink: 0;
-      margin-top: 2px;
-      transition: background 0.15s, color 0.15s;
-    }
-    .modal-close:hover { background: var(--danger); color: #fff; }
-
-    .modal-body { padding: 20px 28px 28px; }
-
-    .modal-meta-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .modal-meta-item {
-      background: var(--border);
-      border-radius: var(--radius-sm);
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .modal-meta-item .meta-icon { font-size: 18px; }
-
-    .modal-meta-item .meta-label {
-      font-size: 11px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      font-weight: 600;
-    }
-
-    .modal-meta-item .meta-value {
-      font-size: 13px;
-      color: var(--text-primary);
-      font-weight: 600;
-    }
-
-    .modal-abstract-heading {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-
-    .modal-abstract {
-      font-size: 14px;
-      color: var(--text-secondary);
-      line-height: 1.7;
-      margin-bottom: 24px;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .email-request-section {
-      margin-top: 16px;
-      padding: 16px;
-      background: var(--border);
-      border-radius: var(--radius-md);
-    }
-
-    .email-request-section label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
-    }
-
-    .email-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .email-row input {
-      flex: 1;
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text-primary);
-      font-size: 13px;
-      outline: none;
-    }
-    .email-row input:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
-
-    /* Form styles (admin panel) */
-    .form-group { margin-bottom: 16px; }
-    .form-group label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .form-input {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text-primary);
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.15s;
-    }
-    .form-input:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
-
-    textarea.form-input {
-      resize: vertical;
-      min-height: 100px;
-      line-height: 1.6;
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    /* Admin login specific */
-    #admin-login-form {
-      padding: 28px;
-    }
-
-    /* =============================================
-       MUSIC PLAYER
-       ============================================= */
-    #music-player {
-      position: fixed;
-      bottom: 24px;
-      left: 24px;
-      z-index: 300;
-      background: var(--bg-glass);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-lg);
-      transition: all 0.3s ease;
-      overflow: hidden;
-    }
-
-    #music-player.expanded { width: 280px; }
-
-    #music-player.collapsed { width: 52px; }
-
-    .player-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 14px;
-    }
-
-    #player-toggle-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--indigo), #7c3aed);
-      border: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: transform 0.2s;
-    }
-    #player-toggle-btn:hover { transform: scale(1.1); }
-
-    .player-info {
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-    }
-
-    .player-track-name {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .player-status {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    #player-collapse-btn {
-      background: none;
-      border: none;
-      font-size: 16px;
-      cursor: pointer;
-      color: var(--text-muted);
-      padding: 4px;
-      line-height: 1;
-      transition: color 0.15s;
-      flex-shrink: 0;
-    }
-    #player-collapse-btn:hover { color: var(--text-primary); }
-
-    .player-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 0 14px 12px;
-    }
-
-    .player-btn {
-      background: var(--border);
-      border: none;
-      border-radius: 50%;
-      width: 36px;
-      height: 36px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-      cursor: pointer;
-      color: var(--text-primary);
-      transition: background 0.15s, transform 0.15s;
-    }
-    .player-btn:hover { background: var(--indigo); color: #fff; transform: scale(1.05); }
-    .player-btn.play-pause {
-      width: 40px;
-      height: 40px;
-      font-size: 18px;
-      background: var(--indigo);
-      color: #fff;
-    }
-    .player-btn.play-pause:hover { background: var(--indigo-600); }
-
-    .player-tracks {
-      padding: 0 14px 12px;
-      display: flex;
-      gap: 6px;
-    }
-
-    .track-btn {
-      flex: 1;
-      padding: 6px 8px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-      text-align: center;
-    }
-    .track-btn.active {
-      background: rgba(79,70,229,0.12);
-      border-color: var(--indigo);
-      color: var(--indigo);
-    }
-
-    /* Hidden YouTube iframe */
-    #yt-player-container {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    /* =============================================
-       TOAST NOTIFICATIONS
-       ============================================= */
-    #toast-container {
-      position: fixed;
-      top: 90px;
-      right: 24px;
-      z-index: 1000;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      pointer-events: none;
-    }
-
-    .toast {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 18px;
-      border-radius: var(--radius-md);
-      font-size: 13px;
-      font-weight: 600;
-      color: #fff;
-      box-shadow: var(--shadow-md);
-      animation: toastIn 0.3s ease, toastOut 0.3s ease 3.7s forwards;
-      pointer-events: auto;
-      max-width: 320px;
-    }
-
-    @keyframes toastIn  { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
-    @keyframes toastOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(24px); } }
-
-    .toast-success { background: var(--success); }
-    .toast-info    { background: var(--indigo); }
-    .toast-warning { background: var(--warning); }
-    .toast-danger  { background: var(--danger); }
-
-    /* =============================================
-       MY FAVOURITES BAR
-       ============================================= */
-    #fav-bar {
-      display: none;
-      background: linear-gradient(135deg, rgba(79,70,229,0.1), rgba(124,58,237,0.08));
-      border: 1px solid rgba(79,70,229,0.2);
-      border-radius: var(--radius-md);
-      padding: 12px 18px;
-      margin-bottom: 20px;
-      align-items: center;
-      gap: 12px;
-    }
-
-    #fav-bar.visible {
-      display: flex;
-    }
-
-    #fav-bar span {
-      flex: 1;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--indigo);
-    }
-
-    /* =============================================
-       ADMIN PANEL
-       ============================================= */
-    #admin-badge {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      z-index: 300;
-    }
-
-    /* =============================================
-       SCROLLBAR
-       ============================================= */
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--slate-400); }
-
-    /* =============================================
-       RESPONSIVE TWEAKS
-       ============================================= */
-    @media (max-width: 768px) {
-      .header-inner { padding: 0 16px; }
-      .header-stats { display: none; }
-      #main { padding: 20px 16px 100px; }
-      #music-player { bottom: 16px; left: 16px; }
-      .modal-box { border-radius: var(--radius-lg); }
-      .modal-meta-grid { grid-template-columns: 1fr; }
-      .form-row { grid-template-columns: 1fr; }
-      .filter-row-1 { gap: 8px; }
-      .filter-row-2 { gap: 8px; }
-    }
-
-    @media (max-width: 640px) {
-      #music-player.expanded { width: calc(100vw - 32px); }
-      .header-actions .btn span { display: none; }
-    }
-
-    /* Focus styles for accessibility */
-    :focus-visible {
-      outline: 2px solid var(--indigo);
-      outline-offset: 2px;
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English Department Research Library</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- jsPDF for client-side PDF generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <!-- YouTube IFrame API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <style>
+    /* =============================================
+       CSS CUSTOM PROPERTIES & DESIGN TOKENS
+       ============================================= */
+    :root {
+      --navy:       #0f172a;
+      --navy-800:   #1e293b;
+      --navy-700:   #334155;
+      --indigo:     #4f46e5;
+      --indigo-400: #818cf8;
+      --indigo-600: #4338ca;
+      --slate-100:  #f1f5f9;
+      --slate-200:  #e2e8f0;
+      --slate-300:  #cbd5e1;
+      --slate-400:  #94a3b8;
+      --slate-500:  #64748b;
+      --slate-600:  #475569;
+      --slate-700:  #334155;
+      --white:      #ffffff;
+      --success:    #10b981;
+      --warning:    #f59e0b;
+      --danger:     #ef4444;
+
+      /* Semantic tokens (light mode) */
+      --bg-base:        #f8fafc;
+      --bg-card:        rgba(255,255,255,0.85);
+      --bg-glass:       rgba(255,255,255,0.7);
+      --border:         rgba(15,23,42,0.08);
+      --border-strong:  rgba(15,23,42,0.15);
+      --text-primary:   #0f172a;
+      --text-secondary: #475569;
+      --text-muted:     #94a3b8;
+      --shadow-sm:      0 1px 3px rgba(15,23,42,0.08), 0 1px 2px rgba(15,23,42,0.06);
+      --shadow-md:      0 4px 16px rgba(15,23,42,0.12), 0 2px 6px rgba(15,23,42,0.08);
+      --shadow-lg:      0 20px 40px rgba(15,23,42,0.18), 0 8px 16px rgba(15,23,42,0.1);
+      --radius-sm:      6px;
+      --radius-md:      12px;
+      --radius-lg:      18px;
+      --radius-xl:      24px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-base:        #0a0f1e;
+        --bg-card:        rgba(30,41,59,0.9);
+        --bg-glass:       rgba(15,23,42,0.8);
+        --border:         rgba(255,255,255,0.07);
+        --border-strong:  rgba(255,255,255,0.14);
+        --text-primary:   #f1f5f9;
+        --text-secondary: #94a3b8;
+        --text-muted:     #475569;
+        --shadow-sm:      0 1px 3px rgba(0,0,0,0.3);
+        --shadow-md:      0 4px 16px rgba(0,0,0,0.4);
+        --shadow-lg:      0 20px 40px rgba(0,0,0,0.6), 0 8px 16px rgba(0,0,0,0.4);
+      }
+    }
+
+    /* =============================================
+       RESET & BASE
+       ============================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text-primary);
+      background-color: var(--bg-base);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background image with blur overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=1800&q=60&auto=format');
+      background-size: cover;
+      background-position: center;
+      filter: blur(3px) brightness(0.35);
+      z-index: -2;
+      transform: scale(1.05);
+    }
+
+    /* Dark tint overlay */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(
+        160deg,
+        rgba(15,23,42,0.82) 0%,
+        rgba(79,70,229,0.12) 50%,
+        rgba(15,23,42,0.88) 100%
+      );
+      z-index: -1;
+    }
+
+    @media (prefers-color-scheme: light) {
+      body::before { filter: blur(4px) brightness(0.55) saturate(0.6); }
+      body::after {
+        background: linear-gradient(
+          160deg,
+          rgba(248,250,252,0.88) 0%,
+          rgba(79,70,229,0.06) 50%,
+          rgba(248,250,252,0.92) 100%
+        );
+      }
+    }
+
+    a { color: var(--indigo); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button { cursor: pointer; font-family: inherit; }
+    input, select, textarea { font-family: inherit; }
+    img { max-width: 100%; }
+
+    /* =============================================
+       STICKY GLASS HEADER
+       ============================================= */
+    #header {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      background: var(--bg-glass);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      height: 68px;
+    }
+
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .header-logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--indigo), #7c3aed);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .header-logo-text { line-height: 1.2; }
+    .header-logo-text strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+    .header-logo-text span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .header-divider {
+      width: 1px;
+      height: 32px;
+      background: var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .header-stats {
+      display: flex;
+      gap: 20px;
+      flex: 1;
+    }
+
+    .stat-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .stat-chip strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .stat-chip .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--indigo);
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* =============================================
+       BUTTONS
+       ============================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--indigo);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--indigo-600); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(79,70,229,0.4); }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-secondary:hover { background: var(--border); color: var(--text-primary); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 10px;
+    }
+    .btn-ghost:hover { background: var(--border); color: var(--text-primary); }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-danger:hover { background: #dc2626; }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    /* Favourite toggle button */
+    .btn-fav {
+      background: none;
+      border: none;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      font-size: 18px;
+      line-height: 1;
+      transition: transform 0.2s ease, color 0.15s;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .btn-fav:hover { transform: scale(1.2); color: #f43f5e; }
+    .btn-fav.active { color: #f43f5e; }
+
+    /* =============================================
+       MAIN LAYOUT
+       ============================================= */
+    #main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+    }
+
+    /* =============================================
+       FILTER BAR
+       ============================================= */
+    #filter-bar {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-row-1 {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .search-wrap .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 16px;
+      pointer-events: none;
+    }
+
+    #search-input {
+      width: 100%;
+      padding: 10px 12px 10px 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    #search-input:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
+    }
+    #search-input::placeholder { color: var(--text-muted); }
+
+    /* Category segmented control */
+    .seg-control {
+      display: flex;
+      background: var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .seg-btn {
+      padding: 7px 14px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-row-2 {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .filter-select {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      min-width: 130px;
+    }
+    .filter-select:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
+
+    .filter-meta {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    #result-count {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    #clear-filters {
+      font-size: 13px;
+      color: var(--indigo);
+      background: none;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 4px;
+      display: none;
+    }
+    #clear-filters:hover { background: rgba(79,70,229,0.08); }
+    #clear-filters.visible { display: inline-block; }
+
+    #sort-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    #sort-toggle:hover { border-color: var(--indigo); color: var(--indigo); }
+
+    /* =============================================
+       PAPER CARDS GRID
+       ============================================= */
+    #paper-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 1100px) { #paper-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px)  { #paper-grid { grid-template-columns: 1fr; } }
+
+    .paper-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s;
+      position: relative;
+      outline: none;
+    }
+    .paper-card:hover, .paper-card:focus-within {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: rgba(79,70,229,0.25);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .card-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .badge-literature {
+      background: rgba(79,70,229,0.12);
+      color: var(--indigo);
+      border: 1px solid rgba(79,70,229,0.2);
+    }
+    @media (prefers-color-scheme: dark) {
+      .badge-literature { background: rgba(129,140,248,0.15); color: var(--indigo-400); }
+    }
+
+    .badge-linguistics {
+      background: rgba(16,185,129,0.1);
+      color: #059669;
+      border: 1px solid rgba(16,185,129,0.2);
+    }
+    @media (prefers-color-scheme: dark) {
+      .badge-linguistics { background: rgba(16,185,129,0.15); color: #34d399; }
+    }
+
+    .badge-year {
+      background: rgba(245,158,11,0.1);
+      color: #d97706;
+      border: 1px solid rgba(245,158,11,0.2);
+      font-size: 11px;
+      padding: 3px 8px;
+    }
+    @media (prefers-color-scheme: dark) {
+      .badge-year { background: rgba(245,158,11,0.12); color: #fbbf24; }
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.4;
+      letter-spacing: -0.01em;
+    }
+
+    .card-abstract {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .card-meta-row .icon { font-size: 14px; }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      gap: 8px;
+    }
+
+    /* =============================================
+       EMPTY STATE
+       ============================================= */
+    #empty-state {
+      display: none;
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 80px 24px;
+    }
+
+    #empty-state.visible { display: block; }
+
+    .empty-illustration {
+      font-size: 80px;
+      margin-bottom: 20px;
+      opacity: 0.5;
+    }
+
+    #empty-state h3 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    #empty-state p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      max-width: 320px;
+      margin: 0 auto 20px;
+    }
+
+    /* =============================================
+       MODALS
+       ============================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10,15,30,0.75);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: fadeIn 0.2s ease;
+      overflow-y: auto;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal-box {
+      background: var(--bg-card);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      animation: slideUp 0.25s ease;
+      position: relative;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-header {
+      padding: 28px 28px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+
+    .modal-close {
+      background: var(--border);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .modal-close:hover { background: var(--danger); color: #fff; }
+
+    .modal-body { padding: 20px 28px 28px; }
+
+    .modal-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .modal-meta-item {
+      background: var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-meta-item .meta-icon { font-size: 18px; }
+
+    .modal-meta-item .meta-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+
+    .modal-meta-item .meta-value {
+      font-size: 13px;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .modal-abstract-heading {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .modal-abstract {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .email-request-section {
+      margin-top: 16px;
+      padding: 16px;
+      background: var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .email-request-section label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .email-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .email-row input {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+    }
+    .email-row input:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
+
+    /* Form styles (admin panel) */
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-input:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
+
+    textarea.form-input {
+      resize: vertical;
+      min-height: 100px;
+      line-height: 1.6;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Admin login specific */
+    #admin-login-form {
+      padding: 28px;
+    }
+
+    /* =============================================
+       MUSIC PLAYER
+       ============================================= */
+    #music-player {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      z-index: 300;
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      transition: all 0.3s ease;
+      overflow: hidden;
+    }
+
+    #music-player.expanded { width: 280px; }
+
+    #music-player.collapsed { width: 52px; }
+
+    .player-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+    }
+
+    #player-toggle-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--indigo), #7c3aed);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+    #player-toggle-btn:hover { transform: scale(1.1); }
+
+    .player-info {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .player-track-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-status {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    #player-collapse-btn {
+      background: none;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 4px;
+      line-height: 1;
+      transition: color 0.15s;
+      flex-shrink: 0;
+    }
+    #player-collapse-btn:hover { color: var(--text-primary); }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px 12px;
+    }
+
+    .player-btn {
+      background: var(--border);
+      border: none;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      cursor: pointer;
+      color: var(--text-primary);
+      transition: background 0.15s, transform 0.15s;
+    }
+    .player-btn:hover { background: var(--indigo); color: #fff; transform: scale(1.05); }
+    .player-btn.play-pause {
+      width: 40px;
+      height: 40px;
+      font-size: 18px;
+      background: var(--indigo);
+      color: #fff;
+    }
+    .player-btn.play-pause:hover { background: var(--indigo-600); }
+
+    .player-tracks {
+      padding: 0 14px 12px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .track-btn {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .track-btn.active {
+      background: rgba(79,70,229,0.12);
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    /* Hidden YouTube iframe */
+    #yt-player-container {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* =============================================
+       TOAST NOTIFICATIONS
+       ============================================= */
+    #toast-container {
+      position: fixed;
+      top: 90px;
+      right: 24px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      box-shadow: var(--shadow-md);
+      animation: toastIn 0.3s ease, toastOut 0.3s ease 3.7s forwards;
+      pointer-events: auto;
+      max-width: 320px;
+    }
+
+    @keyframes toastIn  { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes toastOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(24px); } }
+
+    .toast-success { background: var(--success); }
+    .toast-info    { background: var(--indigo); }
+    .toast-warning { background: var(--warning); }
+    .toast-danger  { background: var(--danger); }
+
+    /* =============================================
+       MY FAVOURITES BAR
+       ============================================= */
+    #fav-bar {
+      display: none;
+      background: linear-gradient(135deg, rgba(79,70,229,0.1), rgba(124,58,237,0.08));
+      border: 1px solid rgba(79,70,229,0.2);
+      border-radius: var(--radius-md);
+      padding: 12px 18px;
+      margin-bottom: 20px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #fav-bar.visible {
+      display: flex;
+    }
+
+    #fav-bar span {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--indigo);
+    }
+
+    /* =============================================
+       ADMIN PANEL
+       ============================================= */
+    #admin-badge {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 300;
+    }
+
+    /* =============================================
+       SCROLLBAR
+       ============================================= */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--slate-400); }
+
+    /* =============================================
+       RESPONSIVE TWEAKS
+       ============================================= */
+    @media (max-width: 768px) {
+      .header-inner { padding: 0 16px; }
+      .header-stats { display: none; }
+      #main { padding: 20px 16px 100px; }
+      #music-player { bottom: 16px; left: 16px; }
+      .modal-box { border-radius: var(--radius-lg); }
+      .modal-meta-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .filter-row-1 { gap: 8px; }
+      .filter-row-2 { gap: 8px; }
+    }
+
+    @media (max-width: 640px) {
+      #music-player.expanded { width: calc(100vw - 32px); }
+      .header-actions .btn span { display: none; }
+    }
+
+    /* Focus styles for accessibility */
+    :focus-visible {
+      outline: 2px solid var(--indigo);
+      outline-offset: 2px;
+    }
+  </style>
 </head>
 <body>
 
-  <!-- =============================================
-       STICKY HEADER
-       ============================================= -->
-  <header id="header" role="banner">
-    <div class="header-inner">
-      <a href="#" class="header-logo" aria-label="English Department Research Library Home">
-        <div class="header-logo-icon" aria-hidden="true">📚</div>
-        <div class="header-logo-text">
-          <strong>Research Library</strong>
-          <span>English Department</span>
-        </div>
-      </a>
-
-      <div class="header-divider" aria-hidden="true"></div>
-
-      <div class="header-stats" aria-label="Library statistics">
-        <div class="stat-chip">
-          <span class="dot" aria-hidden="true"></span>
-          <strong id="stat-total">0</strong> papers
-        </div>
-        <div class="stat-chip">
-          <span class="dot" aria-hidden="true"></span>
-          <strong id="stat-years">10</strong> years
-        </div>
-        <div class="stat-chip">
-          <span class="dot" aria-hidden="true"></span>
-          Favourites: <strong id="stat-favs">0</strong>
-        </div>
-      </div>
-
-      <div class="header-actions">
-        <button class="btn btn-secondary btn-sm" id="my-favs-btn" aria-pressed="false">
-          ❤️ <span>My Favourites</span>
-        </button>
-        <button class="btn btn-primary btn-sm" id="dl-favs-btn" aria-label="Download favourites as PDF">
-          ⬇️ <span>Download Favs</span>
-        </button>
-        <button class="btn btn-ghost btn-sm" id="admin-open-btn" aria-label="Open admin panel">
-          ⚙️
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- =============================================
-       MAIN CONTENT
-       ============================================= -->
-  <main id="main" role="main">
-
-    <!-- Filter Bar -->
-    <section id="filter-bar" aria-label="Filter and search papers">
-      <div class="filter-row-1">
-        <div class="search-wrap">
-          <span class="search-icon" aria-hidden="true">🔍</span>
-          <input
-            type="search"
-            id="search-input"
-            placeholder="Search titles, abstracts, supervisors…"
-            aria-label="Search research papers"
-            autocomplete="off"
-          />
-        </div>
-
-        <div class="seg-control" role="group" aria-label="Filter by category">
-          <button class="seg-btn active" data-cat="All">All</button>
-          <button class="seg-btn" data-cat="Literature">Literature</button>
-          <button class="seg-btn" data-cat="Linguistics">Linguistics</button>
-        </div>
-      </div>
-
-      <div class="filter-row-2">
-        <select id="filter-year" class="filter-select" aria-label="Filter by year">
-          <option value="">All Years</option>
-        </select>
-
-        <select id="filter-supervisor" class="filter-select" aria-label="Filter by supervisor">
-          <option value="">All Supervisors</option>
-        </select>
-
-        <select id="filter-topic" class="filter-select" aria-label="Filter by topic">
-          <option value="">All Topics</option>
-        </select>
-
-        <div class="filter-meta">
-          <span id="result-count" aria-live="polite"></span>
-          <button id="clear-filters" aria-label="Clear all filters">✕ Clear filters</button>
-          <button id="sort-toggle" aria-label="Toggle sort order">
-            ↕️ <span id="sort-label">Newest first</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Favourites active bar -->
-    <div id="fav-bar" role="status" aria-live="polite">
-      <span>❤️ Showing your saved favourites</span>
-      <button class="btn btn-secondary btn-sm" id="exit-favs-btn">Exit Favourites</button>
-    </div>
-
-    <!-- Paper Grid -->
-    <section id="paper-grid" aria-label="Research papers" role="list">
-      <!-- Cards injected by JS -->
-      <!-- Empty state -->
-      <div id="empty-state" role="status" aria-live="polite">
-        <div class="empty-illustration" aria-hidden="true">📭</div>
-        <h3>No papers found</h3>
-        <p>Try adjusting your search terms or clearing the active filters.</p>
-        <button class="btn btn-primary" onclick="clearAllFilters()">Clear all filters</button>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- =============================================
-       PAPER DETAIL MODAL
-       ============================================= -->
-  <div id="paper-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" style="display:none;">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h2 class="modal-title" id="modal-title">Paper Title</h2>
-        <button class="modal-close" onclick="closeModal('paper-modal')" aria-label="Close modal">✕</button>
-      </div>
-      <div class="modal-body">
-        <div id="modal-badges" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;"></div>
-
-        <div class="modal-meta-grid" id="modal-meta-grid"></div>
-
-        <p class="modal-abstract-heading">Abstract</p>
-        <p class="modal-abstract" id="modal-abstract"></p>
-
-        <div class="modal-actions">
-          <button class="btn btn-primary" id="modal-download-btn">
-            📄 Download PDF
-          </button>
-          <button class="btn btn-secondary" id="modal-email-toggle-btn">
-            ✉️ Request via Email
-          </button>
-        </div>
-
-        <div class="email-request-section" id="email-request-section" style="display:none;">
-          <label for="requester-email">Your email address</label>
-          <div class="email-row">
-            <input
-              type="email"
-              id="requester-email"
-              placeholder="you@example.com"
-              aria-label="Your email address"
-            />
-            <button class="btn btn-primary btn-sm" id="send-email-btn">Send Request</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =============================================
-       ADMIN LOGIN MODAL
-       ============================================= -->
-  <div id="admin-login-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="admin-login-title" style="display:none;">
-    <div class="modal-box" style="max-width:420px;">
-      <div id="admin-login-form">
-        <h2 class="modal-title" id="admin-login-title" style="margin-bottom:6px;">🔒 Admin Access</h2>
-        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">Enter the admin password to manage papers.</p>
-        <div class="form-group">
-          <label for="admin-password">Password</label>
-          <input type="password" id="admin-password" class="form-input" placeholder="Enter password" aria-label="Admin password" />
-          <p style="font-size:11px;color:var(--text-muted);margin-top:6px;">Demo password: <strong>admin123</strong></p>
-        </div>
-        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
-          <button class="btn btn-secondary" onclick="closeModal('admin-login-modal')">Cancel</button>
-          <button class="btn btn-primary" onclick="attemptAdminLogin()">Login</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =============================================
-       ADMIN PANEL MODAL
-       ============================================= -->
-  <div id="admin-panel-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="admin-panel-title" style="display:none;">
-    <div class="modal-box" style="max-width:680px;">
-      <div class="modal-header">
-        <h2 class="modal-title" id="admin-panel-title">⚙️ Admin — Add New Paper</h2>
-        <button class="modal-close" onclick="closeModal('admin-panel-modal')" aria-label="Close admin panel">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="form-row">
-          <div class="form-group">
-            <label for="ap-title">Paper Title *</label>
-            <input type="text" id="ap-title" class="form-input" placeholder="Full paper title" />
-          </div>
-          <div class="form-group">
-            <label for="ap-supervisor">Author / Supervisor *</label>
-            <input type="text" id="ap-supervisor" class="form-input" placeholder="Dr. Jane Smith" />
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="ap-year">Year *</label>
-            <select id="ap-year" class="form-input">
-              <option value="">Select year</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="ap-category">Category *</label>
-            <select id="ap-category" class="form-input">
-              <option value="Literature">Literature</option>
-              <option value="Linguistics">Linguistics</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="ap-topic">Topic *</label>
-          <input type="text" id="ap-topic" class="form-input" placeholder="e.g. Victorian Novel, Phonology" />
-        </div>
-        <div class="form-group">
-          <label for="ap-abstract">Abstract *</label>
-          <textarea id="ap-abstract" class="form-input" placeholder="Paste the abstract here…"></textarea>
-        </div>
-        <div class="form-group">
-          <label for="ap-pdf-url">PDF URL</label>
-          <input type="url" id="ap-pdf-url" class="form-input" placeholder="https://…" />
-        </div>
-        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;">
-          <button class="btn btn-secondary" onclick="closeModal('admin-panel-modal')">Cancel</button>
-          <button class="btn btn-primary" onclick="adminSubmitPaper()">➕ Add Paper</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =============================================
-       AMBIENT MUSIC PLAYER
-       ============================================= -->
-  <div id="music-player" class="collapsed" role="complementary" aria-label="Ambient music player">
-    <div class="player-header">
-      <button id="player-toggle-btn" aria-label="Play or pause music" onclick="togglePlayPause()">▶️</button>
-      <div class="player-info" id="player-info" style="display:none;">
-        <div class="player-track-name" id="player-track-name">Library Ambience</div>
-        <div class="player-status" id="player-status">Ready to play</div>
-      </div>
-      <button id="player-collapse-btn" aria-label="Expand music player" onclick="togglePlayerExpand()" style="display:none;">＋</button>
-    </div>
-    <div class="player-controls" id="player-controls" style="display:none;">
-      <button class="player-btn" onclick="prevTrack()" aria-label="Previous track">⏮</button>
-      <button class="player-btn play-pause" id="pp-btn" onclick="togglePlayPause()" aria-label="Play or pause">▶</button>
-      <button class="player-btn" onclick="nextTrack()" aria-label="Next track">⏭</button>
-    </div>
-    <div class="player-tracks" id="player-tracks" style="display:none;">
-      <button class="track-btn active" onclick="switchTrack(0)" id="track-btn-0">📚 Library</button>
-      <button class="track-btn" onclick="switchTrack(1)" id="track-btn-1">🎯 Study Focus</button>
-    </div>
-    <!-- Hidden YouTube iframe container -->
-    <div id="yt-player-container" aria-hidden="true">
-      <div id="yt-iframe"></div>
-    </div>
-  </div>
-
-  <!-- =============================================
-       TOAST CONTAINER
-       ============================================= -->
-  <div id="toast-container" aria-live="assertive" aria-atomic="true"></div>
-
-  <!-- =============================================
-       JAVASCRIPT
-       ============================================= -->
-  <script>
-    /* =========================================
-       DATASET — 30 sample research papers
-       2017–2026, Literature & Linguistics
-       ========================================= */
-    const SAMPLE_PAPERS = [
-      {
-        id: 1, year: 2017, category: "Literature",
-        title: "The Gothic Imagination in Victorian Fiction: Repression, Desire, and the Uncanny in Wilkie Collins",
-        supervisor: "Dr. Sarah Whitmore",
-        topic: "Victorian Novel",
-        abstract: "This study examines the interplay of repression and desire in Wilkie Collins's sensation fiction, arguing that the Gothic mode serves as a vehicle for articulating anxieties surrounding gender, class, and sexuality in mid-Victorian Britain. Drawing on Freudian and Lacanian psychoanalytic frameworks, the paper traces recurring motifs of doubling, haunted spaces, and the return of the repressed across The Woman in White and Armadale.",
-        pdfUrl: "#"
-      },
-      {
-        id: 2, year: 2018, category: "Linguistics",
-        title: "Code-Switching Patterns Among Arabic–English Bilingual University Students in the Iraqi Context",
-        supervisor: "Dr. Omar Al-Rashidi",
-        topic: "Sociolinguistics",
-        abstract: "This empirical study investigates intra-sentential and inter-sentential code-switching behaviour among Arabic–English bilingual undergraduates at a northern Iraqi university. Using a mixed-methods approach combining recorded conversations, interviews, and a sociolinguistic questionnaire, the research identifies key social motivators for switching, including topic domain, interlocutor identity, and markers of academic prestige.",
-        pdfUrl: "#"
-      },
-      {
-        id: 3, year: 2018, category: "Literature",
-        title: "Postcolonial Melancholy and the Diasporic Subject in Mohsin Hamid's Exit West",
-        supervisor: "Dr. Leila Farooqi",
-        topic: "Postcolonial Studies",
-        abstract: "This paper reads Mohsin Hamid's Exit West as a meditation on postcolonial melancholy, tracing how the novel's magic-realist conceit of doors enables an interrogation of borders, belonging, and the psychic costs of displacement. Situating the novel in relation to Homi Bhabha's theory of the Third Space and Achille Mbembe's concept of necropolitics, the analysis foregrounds the novel's ethico-political stakes in the contemporary refugee crisis.",
-        pdfUrl: "#"
-      },
-      {
-        id: 4, year: 2019, category: "Linguistics",
-        title: "Politeness Strategies in Iraqi Academic Discourse: A Cross-Cultural Pragmatic Analysis",
-        supervisor: "Dr. Nadia Hassan",
-        topic: "Pragmatics",
-        abstract: "Drawing on Brown and Levinson's seminal politeness framework, this study analyses face-threatening acts and mitigating strategies in written and spoken academic interactions among Iraqi university faculty and students. Corpus data comprising 200 emails and 50 recorded office-hour interactions reveal a culturally specific politeness economy that diverges markedly from the Anglo-American model, with deference strategies and indirect refusals playing a central role.",
-        pdfUrl: "#"
-      },
-      {
-        id: 5, year: 2019, category: "Literature",
-        title: "Reimagining the Archive: Memory, Testimony, and Counter-History in Toni Morrison's Beloved",
-        supervisor: "Dr. Sarah Whitmore",
-        topic: "African American Literature",
-        abstract: "This paper analyses Morrison's Beloved as an archival intervention that reconstitutes the silenced histories of enslaved women through what the author called 'rememory'. Engaging with Saidiya Hartman's concept of critical fabulation and Ann Laura Stoler's archival theorisation, the study argues that Morrison constructs a counter-archive of Black suffering that unsettles official historical narratives and demands an ethical reckoning with the legacies of slavery.",
-        pdfUrl: "#"
-      },
-      {
-        id: 6, year: 2019, category: "Linguistics",
-        title: "Metadiscourse Markers in Iraqi EFL Students' Argumentative Essays: A Corpus-Based Study",
-        supervisor: "Dr. Omar Al-Rashidi",
-        topic: "Academic Writing",
-        abstract: "Using Hyland's (2005) metadiscourse model, this corpus-based investigation examines the frequency and distribution of interactive and interactional metadiscourse markers in argumentative essays produced by Iraqi EFL university students. Analysis of a 120,000-word learner corpus reveals significant underuse of hedging devices and reader-engagement markers relative to expert writer norms, with implications for EFL academic writing pedagogy.",
-        pdfUrl: "#"
-      },
-      {
-        id: 7, year: 2020, category: "Literature",
-        title: "The Anthropocene Pastoral: Ecological Grief and Environmental Ethics in Contemporary British Nature Writing",
-        supervisor: "Dr. James Calloway",
-        topic: "Ecocriticism",
-        abstract: "This study examines the resurgence of pastoral convention in contemporary British nature writing, arguing that authors such as Robert Macfarlane and Helen Macdonald rewrite the pastoral in relation to Anthropocene anxieties. The paper reads works including The Wild Places and H is for Hawk through ecocritical and affect-theoretical lenses, tracing how ecological grief and what Glenn Albrecht terms 'solastalgia' animate a new ethics of place and non-human relation.",
-        pdfUrl: "#"
-      },
-      {
-        id: 8, year: 2020, category: "Linguistics",
-        title: "Semantic Change and Lexical Innovation in Iraqi Social Media Arabic: A Sociolinguistic Perspective",
-        supervisor: "Dr. Nadia Hassan",
-        topic: "Sociolinguistics",
-        abstract: "This paper investigates semantic change and neologism formation in the Arabic used on Iraqi Twitter and Facebook platforms between 2018 and 2022. Drawing on a corpus of 50,000 tweets and Facebook posts, the study identifies patterns of semantic narrowing, broadening, pejoration, and amelioration driven by political satire, youth culture, and cross-linguistic contact with English.",
-        pdfUrl: "#"
-      },
-      {
-        id: 9, year: 2020, category: "Literature",
-        title: "Digital Disruptions: The Modernist Legacy and Fragmented Subjectivity in Hypertext Fiction",
-        supervisor: "Dr. Sarah Whitmore",
-        topic: "Digital Humanities",
-        abstract: "This paper interrogates the relationship between high modernist formal experimentation and the emergent poetics of hypertext fiction, arguing that works by Shelley Jackson and Michael Joyce inherit and radicalise the stream-of-consciousness techniques of Woolf and Joyce. Drawing on N. Katherine Hayles's media-specific analysis and Espen Aarseth's theory of ergodic literature, the study proposes that hypertext fiction constitutes a distinctly posthuman mode of representing fractured subjectivity.",
-        pdfUrl: "#"
-      },
-      {
-        id: 10, year: 2020, category: "Linguistics",
-        title: "The Acquisition of English Aspectual Morphology by Iraqi Arabic-Speaking Learners",
-        supervisor: "Dr. Omar Al-Rashidi",
-        topic: "Second Language Acquisition",
-        abstract: "This study employs the Aspect Hypothesis (Andersen & Shirai, 1994) to examine how Iraqi Arabic-speaking learners of English acquire tense-aspect morphology across proficiency levels. Analysis of written and oral production tasks reveals systematic overextension of the progressive aspect to achievement verbs and undergeneralisation of the simple past with activity verbs, offering evidence for the primacy of lexical aspect in early interlanguage development.",
-        pdfUrl: "#"
-      },
-      {
-        id: 11, year: 2021, category: "Literature",
-        title: "Translating Resistance: Postcolonial Strategies in Arabic Renderings of Shakespeare's The Tempest",
-        supervisor: "Dr. Leila Farooqi",
-        topic: "Translation Studies",
-        abstract: "This comparative study examines two modern Arabic translations of The Tempest, situating them within the postcolonial tradition of resistant translation. Applying Lawrence Venuti's distinction between domestication and foreignisation alongside Robinson's translator's turn, the paper argues that both translators deploy strategic mistranslations and paratextual interventions to subvert the play's colonialist discourse and recuperate Caliban as an anticolonial figure.",
-        pdfUrl: "#"
-      },
-      {
-        id: 12, year: 2021, category: "Linguistics",
-        title: "Discourse Analysis of Political Speeches in Post-2003 Iraq: Legitimation Strategies and Ideological Construction",
-        supervisor: "Dr. Nadia Hassan",
-        topic: "Critical Discourse Analysis",
-        abstract: "Applying van Dijk's socio-cognitive model of critical discourse analysis and Fairclough's dialectical-relational approach, this study examines legitimation strategies in a corpus of twelve political speeches delivered by major Iraqi political figures between 2003 and 2020. The analysis identifies six primary legitimation modes—authorisation, moralisation, rationalisation, mythopoesis, narrative, and naturalisation—and reveals how competing political discourses reproduce and contest sectarian ideologies.",
-        pdfUrl: "#"
-      },
-      {
-        id: 13, year: 2021, category: "Literature",
-        title: "Spectral Modernity: Haunting, Trauma, and Collective Memory in Kazuo Ishiguro's Never Let Me Go",
-        supervisor: "Dr. James Calloway",
-        topic: "Contemporary British Fiction",
-        abstract: "This paper reads Kazuo Ishiguro's Never Let Me Go through the lens of hauntology and trauma theory, arguing that the novel's retrospective narrative voice enacts the very psychic structure of traumatic memory it thematises. Drawing on Derrida's Spectres of Marx and Cathy Caruth's seminal trauma framework, the study traces how the novel's clone protagonists function as spectral figures who expose the constitutive violence of neoliberal biopolitical regimes.",
-        pdfUrl: "#"
-      },
-      {
-        id: 14, year: 2021, category: "Linguistics",
-        title: "Grammatical Gender Processing in Iraqi Arabic: Evidence from Eye-Tracking",
-        supervisor: "Dr. Omar Al-Rashidi",
-        topic: "Psycholinguistics",
-        abstract: "This psycholinguistic study uses eye-tracking during reading to investigate real-time processing of grammatical gender agreement in Iraqi Arabic. Sixty native speakers read sentences containing congruent and incongruent gender-agreement patterns while their eye movements were recorded. Results demonstrate early online sensitivity to agreement violations, with longer first-pass reading times and increased regression rates for incongruent conditions, consistent with a syntax-first parsing model.",
-        pdfUrl: "#"
-      },
-      {
-        id: 15, year: 2022, category: "Literature",
-        title: "Disability, Narrative Prosthesis, and Crip Aesthetics in Selected Works of Flannery O'Connor",
-        supervisor: "Dr. Sarah Whitmore",
-        topic: "Disability Studies",
-        abstract: "Applying disability studies frameworks, particularly Mitchell and Snyder's concept of narrative prosthesis and Alison Kafer's crip futurity, this paper examines the function of physical and cognitive disability in Flannery O'Connor's fiction. The study argues that O'Connor's disabled characters resist the prosthetic instrumentalisation of disability in realist fiction, functioning instead as agents of what the paper terms 'grotesque grace'—a modality of redemption that operates through and not despite corporeality.",
-        pdfUrl: "#"
-      },
-      {
-        id: 16, year: 2022, category: "Linguistics",
-        title: "Formulaic Language and Idiom Comprehension in Iraqi EFL Learners: A Frequency-Based Analysis",
-        supervisor: "Dr. Nadia Hassan",
-        topic: "Vocabulary Studies",
-        abstract: "This study investigates the comprehension of English idiomatic expressions among Iraqi EFL undergraduates using a frequency-stratified stimulus set drawn from the British National Corpus. Quantitative results from a comprehension test administered to 120 participants reveal a significant correlation between idiom frequency and comprehension accuracy. Qualitative interview data illuminate strategies learners deploy, including semantic transparency exploitation, contextual inference, and L1-transfer.",
-        pdfUrl: "#"
-      },
-      {
-        id: 17, year: 2022, category: "Literature",
-        title: "Narrative Ethics and the Representation of the Other in J. M. Coetzee's Disgrace",
-        supervisor: "Dr. Leila Farooqi",
-        topic: "Postcolonial Studies",
-        abstract: "This paper engages with the ethics of narrative and the problem of representing racial and gender otherness in J. M. Coetzee's Disgrace. Reading the novel through Emmanuel Levinas's ethics of alterity and Martha Nussbaum's account of narrative and moral imagination, the study examines how Coetzee's focalized narration simultaneously enables and critiques the epistemic violence of liberal humanist empathy.",
-        pdfUrl: "#"
-      },
-      {
-        id: 18, year: 2022, category: "Linguistics",
-        title: "The Intonation of Wh-Questions in Mosul Arabic: A Phonological Investigation",
-        supervisor: "Dr. Omar Al-Rashidi",
-        topic: "Phonology",
-        abstract: "This phonological study provides the first systematic description of wh-question intonation in the Mosul dialect of Iraqi Arabic using the autosegmental-metrical framework. Acoustic analysis of production data from twenty native speakers reveals a distinctive falling-rise boundary tone pattern not previously documented in Arabic dialectology, with important implications for cross-dialectal tonal typology and the phonetics–pragmatics interface.",
-        pdfUrl: "#"
-      },
-      {
-        id: 19, year: 2023, category: "Literature",
-        title: "Afrofuturism and the Racial Imagination: Speculative Blackness in Octavia Butler's Kindred",
-        supervisor: "Dr. James Calloway",
-        topic: "African American Literature",
-        abstract: "This paper situates Octavia Butler's time-travel narrative Kindred within the tradition of Afrofuturism, arguing that Butler's speculative revisitation of slavery constitutes a radical temporal intervention in dominant historiography. Drawing on Mark Dery's foundational formulation of Afrofuturism and more recent theorisations by Kodwo Eshun and Ytasha Womack, the study traces how Butler mobilises generic estrangement to expose the persistence of racial capitalism and its embodied inheritances.",
-        pdfUrl: "#"
-      },
-      {
-        id: 20, year: 2023, category: "Linguistics",
-        title: "Evidentiality and Epistemic Modality in Spoken Kurdish: A Contrastive Analysis with English",
-        supervisor: "Dr. Nadia Hassan",
-        topic: "Typology",
-        abstract: "This typological contrastive study examines the expression of evidentiality and epistemic modality in Sorani Kurdish and English, focusing on the grammatical and lexical resources each language deploys to encode information source and speaker certainty. Analysis of naturalistic spoken data alongside informant elicitation tasks reveals that Kurdish grammaticalises a broader evidential space than English, with distinct reportative and inferential markers whose English correspondences rely heavily on modal auxiliaries and discourse markers.",
-        pdfUrl: "#"
-      },
-      {
-        id: 21, year: 2023, category: "Literature",
-        title: "Cosmopolitan Ethics and Global Belonging in Elif Shafak's The Bastard of Istanbul",
-        supervisor: "Dr. Leila Farooqi",
-        topic: "World Literature",
-        abstract: "This paper examines the cosmopolitan ethics of Elif Shafak's polyphonic novel The Bastard of Istanbul, arguing that the text's multi-perspectival narration enacts a cosmopolitan imaginary that refuses both nationalist closure and naïve cultural universalism. Drawing on Kwame Anthony Appiah's rooted cosmopolitanism and Elaine Scarry's notion of beauty and justice, the study reads the novel's cross-Atlantic Armenian–Turkish family dynamics as an allegory for hospitality to radical difference.",
-        pdfUrl: "#"
-      },
-      {
-        id: 22, year: 2023, category: "Linguistics",
-        title: "Intercultural Communication Breakdowns in Iraqi–Western Business Negotiations: A Conversation Analysis",
-        supervisor: "Dr. Omar Al-Rashidi",
-        topic: "Intercultural Communication",
-        abstract: "This study uses conversation analysis to examine recorded Iraqi–Western business negotiation sessions, identifying recurrent sites of intercultural communicative breakdown. Analysis foregrounds mismatches in turn-taking norms, face-management strategies, and the pragmatic force of silence, demonstrating how culturally divergent schemata for directness and relational talk generate misunderstandings that participants attribute to bad faith rather than cross-cultural difference.",
-        pdfUrl: "#"
-      },
-      {
-        id: 23, year: 2024, category: "Literature",
-        title: "Fragmented Selves and Temporal Collapse in Late Modernist Drama: Beckett's Waiting for Godot and Endgame",
-        supervisor: "Dr. Sarah Whitmore",
-        topic: "Modernist Drama",
-        abstract: "This paper reads Beckett's dramatic diptych through the lens of phenomenological time-consciousness and the philosophy of the absurd, arguing that Beckett's dramaturgy stages a systematic dismantling of linear temporality and unified selfhood. Engaging with Merleau-Ponty's temporal phenomenology and Badiou's Beckettian philosophy of finitude, the study traces how repetition, silence, and failed endings constitute a form of negative theatre that refuses consolatory narrative closure.",
-        pdfUrl: "#"
-      },
-      {
-        id: 24, year: 2024, category: "Linguistics",
-        title: "Corpus Stylistics of Colour Terms in Twentieth-Century Iraqi Poetry: A Semantic Prosody Analysis",
-        supervisor: "Dr. Nadia Hassan",
-        topic: "Corpus Linguistics",
-        abstract: "This corpus-stylistic investigation examines the distribution, collocation, and semantic prosody of colour terms in a 300,000-word corpus of twentieth-century Iraqi Arabic poetry. Using Sketch Engine to generate collocational profiles and semantic preference networks, the analysis reveals that the colour black (aswad) acquires a dominant prosody of political resistance and existential mourning across the corpus, systematically defying its cultural associations with death and ill omen in everyday discourse.",
-        pdfUrl: "#"
-      },
-      {
-        id: 25, year: 2024, category: "Literature",
-        title: "Queering the Canon: Non-Normative Desire and Homosocial Bonds in E. M. Forster's Maurice and A Passage to India",
-        supervisor: "Dr. James Calloway",
-        topic: "Queer Theory",
-        abstract: "Deploying Eve Sedgwick's triangulated desire model and the queer theorisation of the closet, this paper reads Forster's fiction as a sustained negotiation between same-sex desire and the regulatory compulsions of empire and heteronormativity. The study argues that Forster's famous 'undeveloped heart' functions not as a failure of sympathy but as a strategic evacuation of emotional legibility, producing queer forms of relation that exceed the codes of Edwardian homosociality.",
-        pdfUrl: "#"
-      },
-      {
-        id: 26, year: 2024, category: "Linguistics",
-        title: "AI-Mediated Language Learning: ChatGPT as a Writing Tutor for Iraqi EFL Students",
-        supervisor: "Dr. Omar Al-Rashidi",
-        topic: "Technology and Language Education",
-        abstract: "This mixed-methods study evaluates the effectiveness of ChatGPT as a writing feedback tool for Iraqi EFL undergraduates over a twelve-week intervention. Quantitative pre- and post-test essay scores indicate significant gains in syntactic complexity and lexical diversity among the experimental group relative to controls who received traditional teacher feedback. Thematic analysis of learner interview data reveals attitudes ranging from uncritical trust to creative appropriation, raising pedagogical questions about AI literacy.",
-        pdfUrl: "#"
-      },
-      {
-        id: 27, year: 2025, category: "Literature",
-        title: "Solarpunk Utopias and Collective Futurity: Ecofeminist Politics in Contemporary Speculative Fiction",
-        supervisor: "Dr. Leila Farooqi",
-        topic: "Ecocriticism",
-        abstract: "This paper examines the emerging subgenre of Solarpunk fiction as a genre of radical ecological and feminist worldbuilding. Reading works by Becky Chambers, Kim Stanley Robinson, and Dilman Dila alongside ecofeminist philosophy, the study argues that Solarpunk's horizontal world-designs constitute practical utopian proposals for rethinking human–nature–technology relations outside the extractive logics of capitalist realism.",
-        pdfUrl: "#"
-      },
-      {
-        id: 28, year: 2025, category: "Linguistics",
-        title: "Translanguaging Practices in Kurdish–Arabic Bilingual Classrooms: Pedagogical Implications",
-        supervisor: "Dr. Nadia Hassan",
-        topic: "Bilingual Education",
-        abstract: "This ethnographic study documents translanguaging practices in three bilingual Kurdish–Arabic primary school classrooms in Erbil, examining how teachers and students strategically deploy their full linguistic repertoires to facilitate learning. Drawing on García and Wei's translanguaging theory, the analysis challenges subtractive bilingual ideologies institutionalised in national curriculum policy, advocating instead for a pedagogical translanguaging framework that affirms Kurdish linguistic identity while building Arabic academic proficiency.",
-        pdfUrl: "#"
-      },
-      {
-        id: 29, year: 2025, category: "Literature",
-        title: "The Memory Novel and Narrative Time in Salman Rushdie's Midnight's Children",
-        supervisor: "Dr. Sarah Whitmore",
-        topic: "Postcolonial Studies",
-        abstract: "This study examines Salman Rushdie's Midnight's Children as a prototypical 'memory novel' whose intricate temporal architecture mirrors the unreliability of postcolonial collective memory. Drawing on Paul Ricoeur's narrative theory of time and Michael Wood's analysis of literature and the taste for eternity, the paper argues that Saleem Sinai's self-conscious, error-prone narration is not a symptom of unreliability but its deliberate ideological content: a critique of the triumphalist national historiography of independent India.",
-        pdfUrl: "#"
-      },
-      {
-        id: 30, year: 2026, category: "Linguistics",
-        title: "Large Language Models and the Future of Linguistic Corpora: Opportunities and Epistemological Risks",
-        supervisor: "Dr. Omar Al-Rashidi",
-        topic: "Corpus Linguistics",
-        abstract: "This theoretical paper interrogates the emerging practice of using large language models (LLMs) as substitutes for or supplements to traditional linguistic corpora. Drawing on discussions in computational linguistics and the philosophy of science, the study identifies epistemological risks including training-data circularity, the obfuscation of cultural and dialectal variation, and the collapse of the distinction between observed and generated language data, while acknowledging legitimate uses of LLMs in low-resource language contexts.",
-        pdfUrl: "#"
-      }
-    ];
-
-    /* =========================================
-       STATE
-       ========================================= */
-    let papers      = [...SAMPLE_PAPERS];
-    let favourites  = new Set(JSON.parse(localStorage.getItem('eng_lib_favs') || '[]'));
-    let showFavOnly = false;
-    let sortNewest  = true;
-    let activeFilter = { search: '', category: 'All', year: '', supervisor: '', topic: '' };
-    let focusedCardId = null;
-    let currentPaper  = null;
-    let adminLoggedIn = false;
-    let searchDebounceTimer = null;
-
-    // Load admin-added papers from localStorage
-    const adminPapers = JSON.parse(localStorage.getItem('eng_lib_admin_papers') || '[]');
-    papers = [...SAMPLE_PAPERS, ...adminPapers];
-
-    /* =========================================
-       MUSIC PLAYER STATE
-       ========================================= */
-    const TRACKS = [
-      { name: 'Library Ambience', type: 'mega', url: 'https://mega.nz/file/zu5WCLzB#IpDia-8J7Kj3NeBwmE8tLRFkI3EbuUD3bK0htr7PrGA' },
-      { name: 'Study Focus',      type: 'youtube', videoId: 'RNeLU-5yR04' }
-    ];
-    let currentTrack   = 0;
-    let isPlaying      = false;
-    let playerExpanded = false;
-    let ytPlayer       = null;
-    let ytReady        = false;
-    let playerInitiated = false; // user has clicked play at least once
-
-    /* =========================================
-       YOUTUBE IFRAME API CALLBACK
-       ========================================= */
-    function onYouTubeIframeAPIReady() {
-      ytPlayer = new YT.Player('yt-iframe', {
-        height: '1',
-        width: '1',
-        videoId: TRACKS[1].videoId,
-        playerVars: {
-          autoplay: 0,
-          controls: 0,
-          disablekb: 1,
-          fs: 0,
-          iv_load_policy: 3,
-          modestbranding: 1,
-          rel: 0,
-          showinfo: 0
-        },
-        events: {
-          onReady: () => { ytReady = true; },
-          onStateChange: (e) => {
-            if (e.data === YT.PlayerState.ENDED) {
-              setPlayerStatus('Finished');
-              isPlaying = false;
-              updatePPBtn();
-            }
-          }
-        }
-      });
-    }
-
-    /* =========================================
-       PLAYER FUNCTIONS
-       ========================================= */
-    function expandPlayer() {
-      playerExpanded = true;
-      const mp = document.getElementById('music-player');
-      mp.classList.remove('collapsed');
-      mp.classList.add('expanded');
-      document.getElementById('player-info').style.display = 'block';
-      document.getElementById('player-collapse-btn').style.display = 'block';
-      document.getElementById('player-controls').style.display = 'flex';
-      document.getElementById('player-tracks').style.display = 'flex';
-      document.getElementById('player-collapse-btn').innerHTML = '−';
-      document.getElementById('player-collapse-btn').setAttribute('aria-label', 'Collapse music player');
-      updateTrackDisplay();
-    }
-
-    function collapsePlayer() {
-      playerExpanded = false;
-      const mp = document.getElementById('music-player');
-      mp.classList.remove('expanded');
-      mp.classList.add('collapsed');
-      document.getElementById('player-info').style.display = 'none';
-      document.getElementById('player-collapse-btn').style.display = 'none';
-      document.getElementById('player-controls').style.display = 'none';
-      document.getElementById('player-tracks').style.display = 'none';
-    }
-
-    function togglePlayerExpand() {
-      if (playerExpanded) collapsePlayer();
-      else expandPlayer();
-    }
-
-    function togglePlayPause() {
-      // First interaction: expand the player
-      if (!playerInitiated) {
-        playerInitiated = true;
-        expandPlayer();
-      }
-
-      if (isPlaying) {
-        pauseAudio();
-      } else {
-        playAudio();
-      }
-    }
-
-    function playAudio() {
-      const track = TRACKS[currentTrack];
-      if (track.type === 'mega') {
-        // Can't stream directly from Mega — open in new tab and inform user
-        window.open(track.url, '_blank');
-        showToast('🔗 Library Ambience opened in a new tab — direct streaming unavailable due to Mega encryption.', 'info');
-        setPlayerStatus('Playing in new tab');
-        // We'll set isPlaying to true to indicate user intent
-        isPlaying = true;
-      } else if (track.type === 'youtube') {
-        if (ytReady && ytPlayer) {
-          ytPlayer.playVideo();
-          isPlaying = true;
-          setPlayerStatus('Playing ♪');
-        } else {
-          showToast('⏳ YouTube player is loading, please try again.', 'warning');
-          return;
-        }
-      }
-      updatePPBtn();
-    }
-
-    function pauseAudio() {
-      const track = TRACKS[currentTrack];
-      if (track.type === 'youtube' && ytReady && ytPlayer) {
-        ytPlayer.pauseVideo();
-      }
-      isPlaying = false;
-      setPlayerStatus('Paused');
-      updatePPBtn();
-    }
-
-    function stopAllAudio() {
-      if (ytReady && ytPlayer) { try { ytPlayer.pauseVideo(); } catch(e){} }
-      isPlaying = false;
-    }
-
-    function switchTrack(index) {
-      if (index === currentTrack) return;
-      stopAllAudio();
-      currentTrack = index;
-      updateTrackDisplay();
-
-      // Load YT video if switching to track 1
-      if (index === 1 && ytReady && ytPlayer) {
-        ytPlayer.loadVideoById(TRACKS[1].videoId);
-        ytPlayer.stopVideo();
-      }
-      setPlayerStatus('Ready to play');
-      showToast(`🎵 Switched to: ${TRACKS[index].name}`, 'info');
-    }
-
-    function prevTrack() { switchTrack((currentTrack - 1 + TRACKS.length) % TRACKS.length); }
-    function nextTrack() { switchTrack((currentTrack + 1) % TRACKS.length); }
-
-    function updatePPBtn() {
-      const btn = document.getElementById('pp-btn');
-      const hBtn = document.getElementById('player-toggle-btn');
-      if (btn) btn.textContent = isPlaying ? '⏸' : '▶';
-      if (hBtn) hBtn.textContent = isPlaying ? '⏸️' : '▶️';
-    }
-
-    function setPlayerStatus(msg) {
-      const el = document.getElementById('player-status');
-      if (el) el.textContent = msg;
-    }
-
-    function updateTrackDisplay() {
-      document.getElementById('player-track-name').textContent = TRACKS[currentTrack].name;
-      document.querySelectorAll('.track-btn').forEach((btn, i) => {
-        btn.classList.toggle('active', i === currentTrack);
-      });
-    }
-
-    /* =========================================
-       TOAST SYSTEM
-       ========================================= */
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      toast.className = `toast toast-${type}`;
-      toast.setAttribute('role', 'alert');
-      toast.innerHTML = `<span>${message}</span>`;
-      container.appendChild(toast);
-      setTimeout(() => { toast.remove(); }, 4200);
-    }
-
-    /* =========================================
-       FAVOURITES
-       ========================================= */
-    function saveFavs() {
-      localStorage.setItem('eng_lib_favs', JSON.stringify([...favourites]));
-    }
-
-    function toggleFavourite(id) {
-      if (favourites.has(id)) {
-        favourites.delete(id);
-        showToast('Removed from favourites', 'info');
-      } else {
-        favourites.add(id);
-        showToast('❤️ Added to favourites!', 'success');
-      }
-      saveFavs();
-      updateFavCount();
-      // Update heart icon on the card
-      const btn = document.querySelector(`[data-fav-id="${id}"]`);
-      if (btn) {
-        btn.classList.toggle('active', favourites.has(id));
-        btn.setAttribute('aria-pressed', favourites.has(id));
-      }
-    }
-
-    function updateFavCount() {
-      document.getElementById('stat-favs').textContent = favourites.size;
-    }
-
-    function toggleShowFavs() {
-      showFavOnly = !showFavOnly;
-      const btn = document.getElementById('my-favs-btn');
-      const bar = document.getElementById('fav-bar');
-      btn.setAttribute('aria-pressed', showFavOnly);
-
-      if (showFavOnly) {
-        bar.classList.add('visible');
-        btn.style.background = 'rgba(79,70,229,0.12)';
-        btn.style.borderColor = 'var(--indigo)';
-        btn.style.color = 'var(--indigo)';
-      } else {
-        bar.classList.remove('visible');
-        btn.style.background = '';
-        btn.style.borderColor = '';
-        btn.style.color = '';
-      }
-      renderGrid();
-    }
-
-    /* =========================================
-       DOWNLOAD FAVOURITES AS PDF (jsPDF)
-       ========================================= */
-    async function downloadFavsPDF() {
-      if (favourites.size === 0) {
-        showToast('No favourites to download yet — add some first!', 'warning');
-        return;
-      }
-
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-      const W   = doc.internal.pageSize.getWidth();
-      let y     = 20;
-
-      // Header
-      doc.setFillColor(15, 23, 42);
-      doc.rect(0, 0, W, 40, 'F');
-      doc.setTextColor(255, 255, 255);
-      doc.setFontSize(18);
-      doc.setFont('helvetica', 'bold');
-      doc.text('My Favourite Research Papers', 14, 18);
-      doc.setFontSize(10);
-      doc.setFont('helvetica', 'normal');
-      doc.text(`English Department Research Library`, 14, 27);
-      doc.text(`Generated: ${new Date().toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'})}`, 14, 34);
-
-      y = 52;
-
-      const favPapers = papers.filter(p => favourites.has(p.id));
-
-      favPapers.forEach((paper, index) => {
-        // Check page break
-        if (y > 255) {
-          doc.addPage();
-          y = 20;
-        }
-
-        // Paper card background
-        doc.setFillColor(248, 250, 252);
-        doc.roundedRect(12, y, W - 24, 48, 3, 3, 'F');
-        doc.setDrawColor(226, 232, 240);
-        doc.roundedRect(12, y, W - 24, 48, 3, 3, 'S');
-
-        // Number badge
-        doc.setFillColor(79, 70, 229);
-        doc.circle(24, y + 8, 5, 'F');
-        doc.setTextColor(255, 255, 255);
-        doc.setFontSize(9);
-        doc.setFont('helvetica', 'bold');
-        doc.text(String(index + 1), 24, y + 10.5, { align: 'center' });
-
-        // Title
-        doc.setTextColor(15, 23, 42);
-        doc.setFontSize(12);
-        doc.setFont('helvetica', 'bold');
-        const titleLines = doc.splitTextToSize(paper.title, W - 60);
-        doc.text(titleLines, 34, y + 9);
-
-        // Meta row
-        doc.setFontSize(9);
-        doc.setFont('helvetica', 'normal');
-        doc.setTextColor(100, 116, 139);
-        const meta = `Supervisor: ${paper.supervisor}   |   Year: ${paper.year}   |   Topic: ${paper.topic}   |   Category: ${paper.category}`;
-        doc.text(meta, 34, y + 9 + titleLines.length * 5 + 3);
-
-        // Abstract snippet
-        doc.setTextColor(71, 85, 105);
-        doc.setFontSize(8.5);
-        const abstractLines = doc.splitTextToSize(paper.abstract.substring(0, 220) + '…', W - 48);
-        doc.text(abstractLines.slice(0, 2), 34, y + 9 + titleLines.length * 5 + 10);
-
-        y += 54;
-      });
-
-      // Footer
-      const pageCount = doc.internal.getNumberOfPages();
-      for (let i = 1; i <= pageCount; i++) {
-        doc.setPage(i);
-        doc.setFontSize(8);
-        doc.setTextColor(148, 163, 184);
-        doc.text(`Page ${i} of ${pageCount} — English Department Research Library`, W / 2, 290, { align: 'center' });
-      }
-
-      doc.save(`favourite-papers-${Date.now()}.pdf`);
-      showToast(`📄 PDF downloaded with ${favPapers.length} favourite papers!`, 'success');
-    }
-
-    /* =========================================
-       FILTERS & SEARCH
-       ========================================= */
-    function getFilteredPapers() {
-      let result = showFavOnly ? papers.filter(p => favourites.has(p.id)) : [...papers];
-
-      const { search, category, year, supervisor, topic } = activeFilter;
-
-      if (search) {
-        const q = search.toLowerCase();
-        result = result.filter(p =>
-          p.title.toLowerCase().includes(q) ||
-          p.abstract.toLowerCase().includes(q) ||
-          p.supervisor.toLowerCase().includes(q) ||
-          p.topic.toLowerCase().includes(q)
-        );
-      }
-
-      if (category && category !== 'All') {
-        result = result.filter(p => p.category === category);
-      }
-
-      if (year) result = result.filter(p => p.year === parseInt(year));
-
-      if (supervisor) result = result.filter(p => p.supervisor === supervisor);
-
-      if (topic) result = result.filter(p => p.topic === topic);
-
-      result.sort((a, b) => sortNewest ? b.year - a.year : a.year - b.year);
-
-      return result;
-    }
-
-    function clearAllFilters() {
-      activeFilter = { search: '', category: 'All', year: '', supervisor: '', topic: '' };
-      showFavOnly = false;
-      document.getElementById('search-input').value = '';
-      document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === 'All'));
-      document.getElementById('filter-year').value = '';
-      document.getElementById('filter-supervisor').value = '';
-      document.getElementById('filter-topic').value = '';
-      document.getElementById('fav-bar').classList.remove('visible');
-      document.getElementById('my-favs-btn').style.cssText = '';
-      renderGrid();
-    }
-
-    function hasActiveFilters() {
-      return (
-        activeFilter.search ||
-        activeFilter.category !== 'All' ||
-        activeFilter.year ||
-        activeFilter.supervisor ||
-        activeFilter.topic ||
-        showFavOnly
-      );
-    }
-
-    /* =========================================
-       POPULATE FILTER DROPDOWNS
-       ========================================= */
-    function populateFilters() {
-      const years = [...new Set(papers.map(p => p.year))].sort((a,b) => b - a);
-      const supervisors = [...new Set(papers.map(p => p.supervisor))].sort();
-      const topics = [...new Set(papers.map(p => p.topic))].sort();
-
-      const yearSel = document.getElementById('filter-year');
-      const supSel  = document.getElementById('filter-supervisor');
-      const topSel  = document.getElementById('filter-topic');
-      const apYear  = document.getElementById('ap-year');
-
-      yearSel.innerHTML = '<option value="">All Years</option>';
-      supSel.innerHTML  = '<option value="">All Supervisors</option>';
-      topSel.innerHTML  = '<option value="">All Topics</option>';
-      if (apYear) apYear.innerHTML = '<option value="">Select year</option>';
-
-      years.forEach(y => {
-        yearSel.innerHTML += `<option value="${y}">${y}</option>`;
-        if (apYear) apYear.innerHTML += `<option value="${y}">${y}</option>`;
-      });
-
-      // Add 2026 to admin year select if not present
-      if (apYear && !years.includes(2026)) apYear.innerHTML += '<option value="2026">2026</option>';
-
-      supervisors.forEach(s => { supSel.innerHTML += `<option value="${s}">${s}</option>`; });
-      topics.forEach(t => { topSel.innerHTML += `<option value="${t}">${t}</option>`; });
-    }
-
-    /* =========================================
-       RENDER GRID
-       ========================================= */
-    function renderGrid() {
-      const grid    = document.getElementById('paper-grid');
-      const empty   = document.getElementById('empty-state');
-      const filtered = getFilteredPapers();
-
-      // Update result count
-      document.getElementById('result-count').textContent =
-        `${filtered.length} ${filtered.length === 1 ? 'paper' : 'papers'}`;
-
-      // Show/hide clear button
-      document.getElementById('clear-filters').classList.toggle('visible', hasActiveFilters());
-
-      // Update total stat
-      document.getElementById('stat-total').textContent = papers.length;
-
-      // Remove old cards (keep empty state element)
-      grid.querySelectorAll('.paper-card').forEach(c => c.remove());
-
-      if (filtered.length === 0) {
-        empty.classList.add('visible');
-        return;
-      }
-
-      empty.classList.remove('visible');
-
-      filtered.forEach(paper => {
-        const isFav = favourites.has(paper.id);
-        const badgeClass = paper.category === 'Literature' ? 'badge-literature' : 'badge-linguistics';
-
-        const card = document.createElement('article');
-        card.className = 'paper-card';
-        card.setAttribute('role', 'listitem');
-        card.setAttribute('tabindex', '0');
-        card.setAttribute('data-paper-id', paper.id);
-        card.setAttribute('aria-label', `Research paper: ${paper.title}`);
-
-        card.innerHTML = `
-          <div class="card-top">
-            <div class="card-badges">
-              <span class="badge ${badgeClass}">${paper.category}</span>
-              <span class="badge badge-year">${paper.year}</span>
-            </div>
-            <button
-              class="btn-fav ${isFav ? 'active' : ''}"
-              data-fav-id="${paper.id}"
-              aria-label="${isFav ? 'Remove from favourites' : 'Add to favourites'}"
-              aria-pressed="${isFav}"
-              onclick="toggleFavourite(${paper.id}); event.stopPropagation();"
-            >♥</button>
-          </div>
-
-          <h3 class="card-title">${escapeHtml(paper.title)}</h3>
-
-          <p class="card-abstract">${escapeHtml(paper.abstract)}</p>
-
-          <div class="card-meta">
-            <div class="card-meta-row">
-              <span class="icon" aria-hidden="true">👤</span>
-              <span>${escapeHtml(paper.supervisor)}</span>
-            </div>
-            <div class="card-meta-row">
-              <span class="icon" aria-hidden="true">🏷️</span>
-              <span>${escapeHtml(paper.topic)}</span>
-            </div>
-          </div>
-
-          <div class="card-footer">
-            <button
-              class="btn btn-primary btn-sm"
-              onclick="openPaperModal(${paper.id})"
-              aria-label="View details and PDF for ${escapeHtml(paper.title)}"
-            >📄 View PDF</button>
-            <span style="font-size:11px;color:var(--text-muted);font-weight:600;">${paper.year}</span>
-          </div>
-        `;
-
-        // Keyboard: 'f' to toggle fav when focused
-        card.addEventListener('focus', () => { focusedCardId = paper.id; });
-        card.addEventListener('blur',  () => { if (focusedCardId === paper.id) focusedCardId = null; });
-        card.addEventListener('mouseenter', () => { focusedCardId = paper.id; });
-        card.addEventListener('mouseleave', () => { if (focusedCardId === paper.id) focusedCardId = null; });
-
-        grid.appendChild(card);
-      });
-    }
-
-    /* =========================================
-       PAPER DETAIL MODAL
-       ========================================= */
-    function openPaperModal(id) {
-      const paper = papers.find(p => p.id === id);
-      if (!paper) return;
-      currentPaper = paper;
-
-      document.getElementById('modal-title').textContent = paper.title;
-      document.getElementById('modal-abstract').textContent = paper.abstract;
-
-      // Badges
-      const badgeClass = paper.category === 'Literature' ? 'badge-literature' : 'badge-linguistics';
-      document.getElementById('modal-badges').innerHTML = `
-        <span class="badge ${badgeClass}">${paper.category}</span>
-        <span class="badge badge-year">${paper.year}</span>
-      `;
-
-      // Meta grid
-      document.getElementById('modal-meta-grid').innerHTML = `
-        <div class="modal-meta-item">
-          <span class="meta-icon" aria-hidden="true">👤</span>
-          <div>
-            <div class="meta-label">Supervisor</div>
-            <div class="meta-value">${escapeHtml(paper.supervisor)}</div>
-          </div>
-        </div>
-        <div class="modal-meta-item">
-          <span class="meta-icon" aria-hidden="true">📅</span>
-          <div>
-            <div class="meta-label">Year</div>
-            <div class="meta-value">${paper.year}</div>
-          </div>
-        </div>
-        <div class="modal-meta-item">
-          <span class="meta-icon" aria-hidden="true">🏷️</span>
-          <div>
-            <div class="meta-label">Topic</div>
-            <div class="meta-value">${escapeHtml(paper.topic)}</div>
-          </div>
-        </div>
-        <div class="modal-meta-item">
-          <span class="meta-icon" aria-hidden="true">📚</span>
-          <div>
-            <div class="meta-label">Category</div>
-            <div class="meta-value">${paper.category}</div>
-          </div>
-        </div>
-      `;
-
-      // Wire up buttons
-      document.getElementById('modal-download-btn').onclick = () => {
-        if (paper.pdfUrl && paper.pdfUrl !== '#') {
-          window.open(paper.pdfUrl, '_blank');
-          showToast('📄 Opening PDF…', 'success');
-        } else {
-          showToast('No PDF available for this paper yet.', 'warning');
-        }
-      };
-
-      document.getElementById('modal-email-toggle-btn').onclick = () => {
-        const sec = document.getElementById('email-request-section');
-        sec.style.display = sec.style.display === 'none' ? 'block' : 'none';
-        if (sec.style.display === 'block') {
-          document.getElementById('requester-email').focus();
-        }
-      };
-
-      document.getElementById('send-email-btn').onclick = () => {
-        const email = document.getElementById('requester-email').value.trim();
-        if (!email || !email.includes('@')) {
-          showToast('Please enter a valid email address.', 'danger');
-          return;
-        }
-        const subject = encodeURIComponent(`PDF Request: ${paper.title}`);
-        const body = encodeURIComponent(
-          `Dear Library,\n\nI would like to request the PDF for the following paper:\n\n` +
-          `Title: ${paper.title}\nYear: ${paper.year}\nSupervisor: ${paper.supervisor}\nCategory: ${paper.category}\nTopic: ${paper.topic}\n\n` +
-          `Please send it to: ${email}\n\nThank you.`
-        );
-        window.location.href = `mailto:library@englishdept.edu?subject=${subject}&body=${body}`;
-        showToast('✉️ Email client opened — request sent!', 'success');
-      };
-
-      // Hide email section on open
-      document.getElementById('email-request-section').style.display = 'none';
-      document.getElementById('requester-email').value = '';
-
-      openModal('paper-modal');
-    }
-
-    /* =========================================
-       MODAL HELPERS
-       ========================================= */
-    function openModal(id) {
-      const modal = document.getElementById(id);
-      modal.style.display = 'flex';
-      document.body.style.overflow = 'hidden';
-      // Focus first focusable element
-      setTimeout(() => {
-        const focusable = modal.querySelector('button, input, [tabindex]:not([tabindex="-1"])');
-        if (focusable) focusable.focus();
-      }, 50);
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).style.display = 'none';
-      document.body.style.overflow = '';
-    }
-
-    // Close modal on overlay click
-    document.querySelectorAll('.modal-overlay').forEach(overlay => {
-      overlay.addEventListener('click', function(e) {
-        if (e.target === this) closeModal(this.id);
-      });
-    });
-
-    // Close modal on Escape key
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        ['paper-modal', 'admin-login-modal', 'admin-panel-modal'].forEach(id => {
-          if (document.getElementById(id).style.display !== 'none') closeModal(id);
-        });
-      }
-
-      // 'f' key to toggle favourite on hovered/focused card
-      if (e.key === 'f' || e.key === 'F') {
-        const active = document.activeElement;
-        if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT')) return;
-        if (focusedCardId !== null) {
-          toggleFavourite(focusedCardId);
-        }
-      }
-    });
-
-    /* =========================================
-       ADMIN PANEL
-       ========================================= */
-    function attemptAdminLogin() {
-      const pw = document.getElementById('admin-password').value;
-      if (pw === 'admin123') {
-        adminLoggedIn = true;
-        closeModal('admin-login-modal');
-        document.getElementById('admin-password').value = '';
-        openModal('admin-panel-modal');
-        populateFilters(); // refresh year dropdown
-        showToast('✅ Admin access granted!', 'success');
-      } else {
-        showToast('❌ Incorrect password.', 'danger');
-        document.getElementById('admin-password').focus();
-      }
-    }
-
-    document.getElementById('admin-password').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') attemptAdminLogin();
-    });
-
-    function adminSubmitPaper() {
-      const title      = document.getElementById('ap-title').value.trim();
-      const supervisor = document.getElementById('ap-supervisor').value.trim();
-      const year       = document.getElementById('ap-year').value;
-      const category   = document.getElementById('ap-category').value;
-      const topic      = document.getElementById('ap-topic').value.trim();
-      const abstract   = document.getElementById('ap-abstract').value.trim();
-      const pdfUrl     = document.getElementById('ap-pdf-url').value.trim() || '#';
-
-      if (!title || !supervisor || !year || !topic || !abstract) {
-        showToast('Please fill in all required fields.', 'danger');
-        return;
-      }
-
-      const newPaper = {
-        id: Date.now(),
-        year: parseInt(year),
-        category, title, supervisor, topic, abstract, pdfUrl
-      };
-
-      papers.push(newPaper);
-
-      // Persist to localStorage
-      const existing = JSON.parse(localStorage.getItem('eng_lib_admin_papers') || '[]');
-      existing.push(newPaper);
-      localStorage.setItem('eng_lib_admin_papers', JSON.stringify(existing));
-
-      closeModal('admin-panel-modal');
-      populateFilters();
-      renderGrid();
-      showToast('✅ New paper added to the library!', 'success');
-
-      // Reset form
-      ['ap-title','ap-supervisor','ap-topic','ap-abstract','ap-pdf-url'].forEach(id => {
-        document.getElementById(id).value = '';
-      });
-    }
-
-    /* =========================================
-       EVENT LISTENERS — FILTERS
-       ========================================= */
-    document.getElementById('search-input').addEventListener('input', (e) => {
-      clearTimeout(searchDebounceTimer);
-      searchDebounceTimer = setTimeout(() => {
-        activeFilter.search = e.target.value.trim();
-        renderGrid();
-      }, 280);
-    });
-
-    document.querySelectorAll('.seg-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeFilter.category = btn.dataset.cat;
-        renderGrid();
-      });
-    });
-
-    document.getElementById('filter-year').addEventListener('change', (e) => {
-      activeFilter.year = e.target.value;
-      renderGrid();
-    });
-
-    document.getElementById('filter-supervisor').addEventListener('change', (e) => {
-      activeFilter.supervisor = e.target.value;
-      renderGrid();
-    });
-
-    document.getElementById('filter-topic').addEventListener('change', (e) => {
-      activeFilter.topic = e.target.value;
-      renderGrid();
-    });
-
-    document.getElementById('sort-toggle').addEventListener('click', () => {
-      sortNewest = !sortNewest;
-      document.getElementById('sort-label').textContent = sortNewest ? 'Newest first' : 'Oldest first';
-      renderGrid();
-    });
-
-    document.getElementById('clear-filters').addEventListener('click', clearAllFilters);
-
-    /* =========================================
-       EVENT LISTENERS — HEADER ACTIONS
-       ========================================= */
-    document.getElementById('my-favs-btn').addEventListener('click', toggleShowFavs);
-    document.getElementById('exit-favs-btn').addEventListener('click', toggleShowFavs);
-    document.getElementById('dl-favs-btn').addEventListener('click', downloadFavsPDF);
-
-    document.getElementById('admin-open-btn').addEventListener('click', () => {
-      if (adminLoggedIn) {
-        openModal('admin-panel-modal');
-      } else {
-        openModal('admin-login-modal');
-        setTimeout(() => document.getElementById('admin-password').focus(), 80);
-      }
-    });
-
-    /* =========================================
-       UTILITY
-       ========================================= */
-    function escapeHtml(str) {
-      const div = document.createElement('div');
-      div.appendChild(document.createTextNode(str));
-      return div.innerHTML;
-    }
-
-    /* =========================================
-       INIT
-       ========================================= */
-    function init() {
-      populateFilters();
-      updateFavCount();
-      document.getElementById('stat-total').textContent = papers.length;
-      renderGrid();
-    }
-
-    init();
-  </script>
-</body>
-</html>
+  <!-- =============================================
+       STICKY HEADER
+       ============================================= -->
+  <header id="header" role="banner">
+    <div class="header-inner">
+      <a href="#" class="header-logo" aria-label="English Department Research Library Home">
+        <div class="header-logo-icon" aria-hidden="true">📚</div>
+        <div class="header-logo-text">
+          <strong>Research Library</strong>
+          <span>English Department</span>
+        </div>
+      </a>
+
+      <div class="header-divider" aria-hidden="true"></div>
+
+      <div class="header-stats" aria-label="Library statistics">
+        <div class="stat-chip">
+          <span class="dot" aria-hidden="true"></span>
+          <strong id="stat-total">0</strong> papers
+        </div>
+        <div class="stat-chip">
+          <span class="dot" aria-hidden="true"></span>
+          <strong id="stat-years">10</strong> years
+        </div>
+        <div class="stat-chip">
+          <span class="dot" aria-hidden="true"></span>
+          Favourites: <strong id="stat-favs">0</strong>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-secondary btn-sm" id="my-favs-btn" aria-pressed="false">
+          ❤️ <span>My Favourites</span>
+        </button>
+        <button class="btn btn-primary btn-sm" id="dl-favs-btn" aria-label="Download favourites as PDF">
+          ⬇️ <span>Download Favs</span>
+        </button>
+        <button class="btn btn-ghost btn-sm" id="admin-open-btn" aria-label="Open admin panel">
+          ⚙️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =============================================
+       MAIN CONTENT
+       ============================================= -->
+  <main id="main" role="main">
+
+    <!-- Filter Bar -->
+    <section id="filter-bar" aria-label="Filter and search papers">
+      <div class="filter-row-1">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Search titles, abstracts, supervisors…"
+            aria-label="Search research papers"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="seg-control" role="group" aria-label="Filter by category">
+          <button class="seg-btn active" data-cat="All">All</button>
+          <button class="seg-btn" data-cat="Literature">Literature</button>
+          <button class="seg-btn" data-cat="Linguistics">Linguistics</button>
+        </div>
+      </div>
+
+      <div class="filter-row-2">
+        <select id="filter-year" class="filter-select" aria-label="Filter by year">
+          <option value="">All Years</option>
+        </select>
+
+        <select id="filter-supervisor" class="filter-select" aria-label="Filter by supervisor">
+          <option value="">All Supervisors</option>
+        </select>
+
+        <select id="filter-topic" class="filter-select" aria-label="Filter by topic">
+          <option value="">All Topics</option>
+        </select>
+
+        <div class="filter-meta">
+          <span id="result-count" aria-live="polite"></span>
+          <button id="clear-filters" aria-label="Clear all filters">✕ Clear filters</button>
+          <button id="sort-toggle" aria-label="Toggle sort order">
+            ↕️ <span id="sort-label">Newest first</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Favourites active bar -->
+    <div id="fav-bar" role="status" aria-live="polite">
+      <span>❤️ Showing your saved favourites</span>
+      <button class="btn btn-secondary btn-sm" id="exit-favs-btn">Exit Favourites</button>
+    </div>
+
+    <!-- Paper Grid -->
+    <section id="paper-grid" aria-label="Research papers" role="list">
+      <!-- Cards injected by JS -->
+      <!-- Empty state -->
+      <div id="empty-state" role="status" aria-live="polite">
+        <div class="empty-illustration" aria-hidden="true">📭</div>
+        <h3>No papers found</h3>
+        <p>Try adjusting your search terms or clearing the active filters.</p>
+        <button class="btn btn-primary" onclick="clearAllFilters()">Clear all filters</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===========
