@@ -1,1194 +1,1132 @@
 <!DOCTYPE html>
-<html lang="en">
+
+<html lang="en" class="scroll-smooth">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>English Department Research Library</title>
-
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- jsPDF for client-side PDF generation -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
-  <!-- YouTube IFrame API -->
-  <script src="https://www.youtube.com/iframe_api"></script>
-
-  <style>
-    /* =============================================
-       CSS CUSTOM PROPERTIES & DESIGN TOKENS
-       ============================================= */
-    :root {
-      --navy:       #0f172a;
-      --navy-800:   #1e293b;
-      --navy-700:   #334155;
-      --indigo:     #4f46e5;
-      --indigo-400: #818cf8;
-      --indigo-600: #4338ca;
-      --slate-100:  #f1f5f9;
-      --slate-200:  #e2e8f0;
-      --slate-300:  #cbd5e1;
-      --slate-400:  #94a3b8;
-      --slate-500:  #64748b;
-      --slate-600:  #475569;
-      --slate-700:  #334155;
-      --white:      #ffffff;
-      --success:    #10b981;
-      --warning:    #f59e0b;
-      --danger:     #ef4444;
-
-      /* Semantic tokens (light mode) */
-      --bg-base:        #f8fafc;
-      --bg-card:        rgba(255,255,255,0.85);
-      --bg-glass:       rgba(255,255,255,0.7);
-      --border:         rgba(15,23,42,0.08);
-      --border-strong:  rgba(15,23,42,0.15);
-      --text-primary:   #0f172a;
-      --text-secondary: #475569;
-      --text-muted:     #94a3b8;
-      --shadow-sm:      0 1px 3px rgba(15,23,42,0.08), 0 1px 2px rgba(15,23,42,0.06);
-      --shadow-md:      0 4px 16px rgba(15,23,42,0.12), 0 2px 6px rgba(15,23,42,0.08);
-      --shadow-lg:      0 20px 40px rgba(15,23,42,0.18), 0 8px 16px rgba(15,23,42,0.1);
-      --radius-sm:      6px;
-      --radius-md:      12px;
-      --radius-lg:      18px;
-      --radius-xl:      24px;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg-base:        #0a0f1e;
-        --bg-card:        rgba(30,41,59,0.9);
-        --bg-glass:       rgba(15,23,42,0.8);
-        --border:         rgba(255,255,255,0.07);
-        --border-strong:  rgba(255,255,255,0.14);
-        --text-primary:   #f1f5f9;
-        --text-secondary: #94a3b8;
-        --text-muted:     #475569;
-        --shadow-sm:      0 1px 3px rgba(0,0,0,0.3);
-        --shadow-md:      0 4px 16px rgba(0,0,0,0.4);
-        --shadow-lg:      0 20px 40px rgba(0,0,0,0.6), 0 8px 16px rgba(0,0,0,0.4);
-      }
-    }
-
-    /* =============================================
-       RESET & BASE
-       ============================================= */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      font-size: 15px;
-      line-height: 1.6;
-      color: var(--text-primary);
-      background-color: var(--bg-base);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    /* Background image with blur overlay */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image: url('https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=1800&q=60&auto=format');
-      background-size: cover;
-      background-position: center;
-      filter: blur(3px) brightness(0.35);
-      z-index: -2;
-      transform: scale(1.05);
-    }
-
-    /* Dark tint overlay */
-    body::after {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background: linear-gradient(
-        160deg,
-        rgba(15,23,42,0.82) 0%,
-        rgba(79,70,229,0.12) 50%,
-        rgba(15,23,42,0.88) 100%
-      );
-      z-index: -1;
-    }
-
-    @media (prefers-color-scheme: light) {
-      body::before { filter: blur(4px) brightness(0.55) saturate(0.6); }
-      body::after {
-        background: linear-gradient(
-          160deg,
-          rgba(248,250,252,0.88) 0%,
-          rgba(79,70,229,0.06) 50%,
-          rgba(248,250,252,0.92) 100%
-        );
-      }
-    }
-
-    a { color: var(--indigo); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    button { cursor: pointer; font-family: inherit; }
-    input, select, textarea { font-family: inherit; }
-    img { max-width: 100%; }
-
-    /* =============================================
-       STICKY GLASS HEADER
-       ============================================= */
-    #header {
-      position: sticky;
-      top: 0;
-      z-index: 200;
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      background: var(--bg-glass);
-      border-bottom: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .header-inner {
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: 0 24px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      height: 68px;
-    }
-
-    .header-logo {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      flex-shrink: 0;
-    }
-
-    .header-logo-icon {
-      width: 40px;
-      height: 40px;
-      background: linear-gradient(135deg, var(--indigo), #7c3aed);
-      border-radius: var(--radius-sm);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      flex-shrink: 0;
-    }
-
-    .header-logo-text { line-height: 1.2; }
-    .header-logo-text strong {
-      display: block;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text-primary);
-      letter-spacing: -0.01em;
-    }
-    .header-logo-text span {
-      display: block;
-      font-size: 11px;
-      color: var(--text-secondary);
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .header-divider {
-      width: 1px;
-      height: 32px;
-      background: var(--border-strong);
-      flex-shrink: 0;
-    }
-
-    .header-stats {
-      display: flex;
-      gap: 20px;
-      flex: 1;
-    }
-
-    .stat-chip {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      color: var(--text-secondary);
-      font-weight: 500;
-      white-space: nowrap;
-    }
-
-    .stat-chip strong {
-      color: var(--text-primary);
-      font-weight: 700;
-    }
-
-    .stat-chip .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--indigo);
-      flex-shrink: 0;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    /* =============================================
-       BUTTONS
-       ============================================= */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 16px;
-      border-radius: var(--radius-sm);
-      font-size: 13px;
-      font-weight: 600;
-      border: none;
-      transition: all 0.15s ease;
-      white-space: nowrap;
-    }
-
-    .btn-primary {
-      background: var(--indigo);
-      color: #fff;
-    }
-    .btn-primary:hover { background: var(--indigo-600); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(79,70,229,0.4); }
-
-    .btn-secondary {
-      background: transparent;
-      color: var(--text-secondary);
-      border: 1px solid var(--border-strong);
-    }
-    .btn-secondary:hover { background: var(--border); color: var(--text-primary); }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--text-secondary);
-      padding: 8px 10px;
-    }
-    .btn-ghost:hover { background: var(--border); color: var(--text-primary); }
-
-    .btn-danger {
-      background: var(--danger);
-      color: #fff;
-    }
-    .btn-danger:hover { background: #dc2626; }
-
-    .btn-sm {
-      padding: 5px 10px;
-      font-size: 12px;
-    }
-
-    /* Favourite toggle button */
-    .btn-fav {
-      background: none;
-      border: none;
-      padding: 6px;
-      border-radius: var(--radius-sm);
-      font-size: 18px;
-      line-height: 1;
-      transition: transform 0.2s ease, color 0.15s;
-      color: var(--text-muted);
-      cursor: pointer;
-    }
-    .btn-fav:hover { transform: scale(1.2); color: #f43f5e; }
-    .btn-fav.active { color: #f43f5e; }
-
-    /* =============================================
-       MAIN LAYOUT
-       ============================================= */
-    #main {
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: 32px 24px 80px;
-    }
-
-    /* =============================================
-       FILTER BAR
-       ============================================= */
-    #filter-bar {
-      background: var(--bg-glass);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px 24px;
-      margin-bottom: 28px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .filter-row-1 {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    .search-wrap {
-      position: relative;
-      flex: 1;
-      min-width: 200px;
-    }
-
-    .search-wrap .search-icon {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted);
-      font-size: 16px;
-      pointer-events: none;
-    }
-
-    #search-input {
-      width: 100%;
-      padding: 10px 12px 10px 38px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text-primary);
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    #search-input:focus {
-      border-color: var(--indigo);
-      box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
-    }
-    #search-input::placeholder { color: var(--text-muted); }
-
-    /* Category segmented control */
-    .seg-control {
-      display: flex;
-      background: var(--border);
-      border-radius: var(--radius-sm);
-      padding: 3px;
-      gap: 2px;
-      flex-shrink: 0;
-    }
-
-    .seg-btn {
-      padding: 7px 14px;
-      border-radius: 4px;
-      font-size: 13px;
-      font-weight: 600;
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      transition: all 0.15s;
-      cursor: pointer;
-    }
-    .seg-btn.active {
-      background: var(--bg-card);
-      color: var(--text-primary);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .filter-row-2 {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .filter-select {
-      padding: 8px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text-primary);
-      font-size: 13px;
-      font-weight: 500;
-      outline: none;
-      cursor: pointer;
-      transition: border-color 0.15s;
-      min-width: 130px;
-    }
-    .filter-select:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
-
-    .filter-meta {
-      margin-left: auto;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-
-    #result-count {
-      font-size: 13px;
-      color: var(--text-secondary);
-      font-weight: 500;
-    }
-
-    #clear-filters {
-      font-size: 13px;
-      color: var(--indigo);
-      background: none;
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 4px 6px;
-      border-radius: 4px;
-      display: none;
-    }
-    #clear-filters:hover { background: rgba(79,70,229,0.08); }
-    #clear-filters.visible { display: inline-block; }
-
-    #sort-toggle {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text-secondary);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    #sort-toggle:hover { border-color: var(--indigo); color: var(--indigo); }
-
-    /* =============================================
-       PAPER CARDS GRID
-       ============================================= */
-    #paper-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-
-    @media (max-width: 1100px) { #paper-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 640px)  { #paper-grid { grid-template-columns: 1fr; } }
-
-    .paper-card {
-      background: var(--bg-card);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s;
-      position: relative;
-      outline: none;
-    }
-    .paper-card:hover, .paper-card:focus-within {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-md);
-      border-color: rgba(79,70,229,0.25);
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .card-badges {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 9px;
-      border-radius: 99px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .badge-literature {
-      background: rgba(79,70,229,0.12);
-      color: var(--indigo);
-      border: 1px solid rgba(79,70,229,0.2);
-    }
-    @media (prefers-color-scheme: dark) {
-      .badge-literature { background: rgba(129,140,248,0.15); color: var(--indigo-400); }
-    }
-
-    .badge-linguistics {
-      background: rgba(16,185,129,0.1);
-      color: #059669;
-      border: 1px solid rgba(16,185,129,0.2);
-    }
-    @media (prefers-color-scheme: dark) {
-      .badge-linguistics { background: rgba(16,185,129,0.15); color: #34d399; }
-    }
-
-    .badge-year {
-      background: rgba(245,158,11,0.1);
-      color: #d97706;
-      border: 1px solid rgba(245,158,11,0.2);
-      font-size: 11px;
-      padding: 3px 8px;
-    }
-    @media (prefers-color-scheme: dark) {
-      .badge-year { background: rgba(245,158,11,0.12); color: #fbbf24; }
-    }
-
-    .card-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text-primary);
-      line-height: 1.4;
-      letter-spacing: -0.01em;
-    }
-
-    .card-abstract {
-      font-size: 13px;
-      color: var(--text-secondary);
-      line-height: 1.65;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .card-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .card-meta-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .card-meta-row .icon { font-size: 14px; }
-
-    .card-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      gap: 8px;
-    }
-
-    /* =============================================
-       EMPTY STATE
-       ============================================= */
-    #empty-state {
-      display: none;
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 80px 24px;
-    }
-
-    #empty-state.visible { display: block; }
-
-    .empty-illustration {
-      font-size: 80px;
-      margin-bottom: 20px;
-      opacity: 0.5;
-    }
-
-    #empty-state h3 {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin-bottom: 8px;
-    }
-
-    #empty-state p {
-      font-size: 14px;
-      color: var(--text-secondary);
-      max-width: 320px;
-      margin: 0 auto 20px;
-    }
-
-    /* =============================================
-       MODALS
-       ============================================= */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(10,15,30,0.75);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      z-index: 500;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      animation: fadeIn 0.2s ease;
-      overflow-y: auto;
-    }
-
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-    .modal-box {
-      background: var(--bg-card);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
-      width: 100%;
-      max-width: 640px;
-      max-height: 90vh;
-      overflow-y: auto;
-      box-shadow: var(--shadow-lg);
-      animation: slideUp 0.25s ease;
-      position: relative;
-    }
-
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .modal-header {
-      padding: 28px 28px 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-    }
-
-    .modal-title {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--text-primary);
-      line-height: 1.3;
-      letter-spacing: -0.02em;
-    }
-
-    .modal-close {
-      background: var(--border);
-      border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-size: 18px;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      color: var(--text-secondary);
-      flex-shrink: 0;
-      margin-top: 2px;
-      transition: background 0.15s, color 0.15s;
-    }
-    .modal-close:hover { background: var(--danger); color: #fff; }
-
-    .modal-body { padding: 20px 28px 28px; }
-
-    .modal-meta-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .modal-meta-item {
-      background: var(--border);
-      border-radius: var(--radius-sm);
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .modal-meta-item .meta-icon { font-size: 18px; }
-
-    .modal-meta-item .meta-label {
-      font-size: 11px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      font-weight: 600;
-    }
-
-    .modal-meta-item .meta-value {
-      font-size: 13px;
-      color: var(--text-primary);
-      font-weight: 600;
-    }
-
-    .modal-abstract-heading {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-
-    .modal-abstract {
-      font-size: 14px;
-      color: var(--text-secondary);
-      line-height: 1.7;
-      margin-bottom: 24px;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .email-request-section {
-      margin-top: 16px;
-      padding: 16px;
-      background: var(--border);
-      border-radius: var(--radius-md);
-    }
-
-    .email-request-section label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
-    }
-
-    .email-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .email-row input {
-      flex: 1;
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text-primary);
-      font-size: 13px;
-      outline: none;
-    }
-    .email-row input:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
-
-    /* Form styles (admin panel) */
-    .form-group { margin-bottom: 16px; }
-    .form-group label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .form-input {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text-primary);
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.15s;
-    }
-    .form-input:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
-
-    textarea.form-input {
-      resize: vertical;
-      min-height: 100px;
-      line-height: 1.6;
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    /* Admin login specific */
-    #admin-login-form {
-      padding: 28px;
-    }
-
-    /* =============================================
-       MUSIC PLAYER
-       ============================================= */
-    #music-player {
-      position: fixed;
-      bottom: 24px;
-      left: 24px;
-      z-index: 300;
-      background: var(--bg-glass);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-lg);
-      transition: all 0.3s ease;
-      overflow: hidden;
-    }
-
-    #music-player.expanded { width: 280px; }
-
-    #music-player.collapsed { width: 52px; }
-
-    .player-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 14px;
-    }
-
-    #player-toggle-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--indigo), #7c3aed);
-      border: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: transform 0.2s;
-    }
-    #player-toggle-btn:hover { transform: scale(1.1); }
-
-    .player-info {
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-    }
-
-    .player-track-name {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .player-status {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    #player-collapse-btn {
-      background: none;
-      border: none;
-      font-size: 16px;
-      cursor: pointer;
-      color: var(--text-muted);
-      padding: 4px;
-      line-height: 1;
-      transition: color 0.15s;
-      flex-shrink: 0;
-    }
-    #player-collapse-btn:hover { color: var(--text-primary); }
-
-    .player-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 0 14px 12px;
-    }
-
-    .player-btn {
-      background: var(--border);
-      border: none;
-      border-radius: 50%;
-      width: 36px;
-      height: 36px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-      cursor: pointer;
-      color: var(--text-primary);
-      transition: background 0.15s, transform 0.15s;
-    }
-    .player-btn:hover { background: var(--indigo); color: #fff; transform: scale(1.05); }
-    .player-btn.play-pause {
-      width: 40px;
-      height: 40px;
-      font-size: 18px;
-      background: var(--indigo);
-      color: #fff;
-    }
-    .player-btn.play-pause:hover { background: var(--indigo-600); }
-
-    .player-tracks {
-      padding: 0 14px 12px;
-      display: flex;
-      gap: 6px;
-    }
-
-    .track-btn {
-      flex: 1;
-      padding: 6px 8px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-      text-align: center;
-    }
-    .track-btn.active {
-      background: rgba(79,70,229,0.12);
-      border-color: var(--indigo);
-      color: var(--indigo);
-    }
-
-    /* Hidden YouTube iframe */
-    #yt-player-container {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    /* =============================================
-       TOAST NOTIFICATIONS
-       ============================================= */
-    #toast-container {
-      position: fixed;
-      top: 90px;
-      right: 24px;
-      z-index: 1000;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      pointer-events: none;
-    }
-
-    .toast {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 18px;
-      border-radius: var(--radius-md);
-      font-size: 13px;
-      font-weight: 600;
-      color: #fff;
-      box-shadow: var(--shadow-md);
-      animation: toastIn 0.3s ease, toastOut 0.3s ease 3.7s forwards;
-      pointer-events: auto;
-      max-width: 320px;
-    }
-
-    @keyframes toastIn  { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
-    @keyframes toastOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(24px); } }
-
-    .toast-success { background: var(--success); }
-    .toast-info    { background: var(--indigo); }
-    .toast-warning { background: var(--warning); }
-    .toast-danger  { background: var(--danger); }
-
-    /* =============================================
-       MY FAVOURITES BAR
-       ============================================= */
-    #fav-bar {
-      display: none;
-      background: linear-gradient(135deg, rgba(79,70,229,0.1), rgba(124,58,237,0.08));
-      border: 1px solid rgba(79,70,229,0.2);
-      border-radius: var(--radius-md);
-      padding: 12px 18px;
-      margin-bottom: 20px;
-      align-items: center;
-      gap: 12px;
-    }
-
-    #fav-bar.visible {
-      display: flex;
-    }
-
-    #fav-bar span {
-      flex: 1;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--indigo);
-    }
-
-    /* =============================================
-       ADMIN PANEL
-       ============================================= */
-    #admin-badge {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      z-index: 300;
-    }
-
-    /* =============================================
-       SCROLLBAR
-       ============================================= */
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--slate-400); }
-
-    /* =============================================
-       RESPONSIVE TWEAKS
-       ============================================= */
-    @media (max-width: 768px) {
-      .header-inner { padding: 0 16px; }
-      .header-stats { display: none; }
-      #main { padding: 20px 16px 100px; }
-      #music-player { bottom: 16px; left: 16px; }
-      .modal-box { border-radius: var(--radius-lg); }
-      .modal-meta-grid { grid-template-columns: 1fr; }
-      .form-row { grid-template-columns: 1fr; }
-      .filter-row-1 { gap: 8px; }
-      .filter-row-2 { gap: 8px; }
-    }
-
-    @media (max-width: 640px) {
-      #music-player.expanded { width: calc(100vw - 32px); }
-      .header-actions .btn span { display: none; }
-    }
-
-    /* Focus styles for accessibility */
-    :focus-visible {
-      outline: 2px solid var(--indigo);
-      outline-offset: 2px;
-    }
-  </style>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>English Dept Research Library</title>
+
+  
+
+  <!-- Fonts -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  
+
+  <!-- Tailwind CSS -->
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+
+    tailwind.config = {
+
+      darkMode: 'media',
+
+      theme: {
+
+        extend: {
+
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+
+          colors: { uni: { 50: '#eff6ff', 600: '#2563eb', 900: '#1e3a8a' } }
+
+        }
+
+      }
+
+    }
+
+  </script>
+
+
+
+  <!-- Icons & PDF Engine -->
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+
+
+  <style>
+
+    body { font-family: 'Inter', sans-serif; }
+
+    .bg-library {
+
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+
+      background-image: url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');
+
+      background-size: cover; background-position: center;
+
+      filter: blur(12px) brightness(0.7); z-index: -1;
+
+    }
+
+    @media (prefers-color-scheme: dark) {
+
+      .bg-library { filter: blur(12px) brightness(0.3); }
+
+    }
+
+    .glass {
+
+      background: rgba(255, 255, 255, 0.85);
+
+      backdrop-filter: blur(16px);
+
+      -webkit-backdrop-filter: blur(16px);
+
+      border: 1px solid rgba(255, 255, 255, 0.3);
+
+    }
+
+    @media (prefers-color-scheme: dark) {
+
+      .glass {
+
+        background: rgba(30, 41, 59, 0.85);
+
+        border: 1px solid rgba(255, 255, 255, 0.1);
+
+      }
+
+    }
+
+    
+
+    .fade-in { animation: fadeIn 0.3s ease-in-out; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    
+
+    .toast { position: fixed; bottom: 20px; right: 20px; z-index: 100; transition: all 0.3s ease; }
+
+    .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    .whitespace-pre-wrap { white-space: pre-wrap; }
+
+
+
+    /* Sound Visualizer Animation */
+
+    @keyframes barWave {
+
+      0%, 100% { height: 4px; }
+
+      50% { height: 18px; }
+
+    }
+
+    .visualizer-bar {
+
+      width: 3px;
+
+      background-color: #2563eb;
+
+      animation: barWave 1s ease-in-out infinite;
+
+      border-radius: 1px;
+
+    }
+
+    .visualizer-bar:nth-child(2) { animation-delay: 0.15s; }
+
+    .visualizer-bar:nth-child(3) { animation-delay: 0.3s; }
+
+    .visualizer-bar:nth-child(4) { animation-delay: 0.45s; }
+
+  </style>
+
 </head>
-<body>
 
-  <!-- =============================================
-       STICKY HEADER
-       ============================================= -->
-  <header id="header" role="banner">
-    <div class="header-inner">
-      <a href="#" class="header-logo" aria-label="English Department Research Library Home">
-        <div class="header-logo-icon" aria-hidden="true">📚</div>
-        <div class="header-logo-text">
-          <strong>Research Library</strong>
-          <span>English Department</span>
-        </div>
-      </a>
+<body class="text-gray-900 dark:text-gray-100 min-h-screen overflow-hidden">
 
-      <div class="header-divider" aria-hidden="true"></div>
+  
 
-      <div class="header-stats" aria-label="Library statistics">
-        <div class="stat-chip">
-          <span class="dot" aria-hidden="true"></span>
-          <strong id="stat-total">0</strong> papers
-        </div>
-        <div class="stat-chip">
-          <span class="dot" aria-hidden="true"></span>
-          <strong id="stat-years">10</strong> years
-        </div>
-        <div class="stat-chip">
-          <span class="dot" aria-hidden="true"></span>
-          Favourites: <strong id="stat-favs">0</strong>
-        </div>
-      </div>
+  <!-- Colorful Welcome Screen -->
 
-      <div class="header-actions">
-        <button class="btn btn-secondary btn-sm" id="my-favs-btn" aria-pressed="false">
-          ❤️ <span>My Favourites</span>
-        </button>
-        <button class="btn btn-primary btn-sm" id="dl-favs-btn" aria-label="Download favourites as PDF">
-          ⬇️ <span>Download Favs</span>
-        </button>
-        <button class="btn btn-ghost btn-sm" id="admin-open-btn" aria-label="Open admin panel">
-          ⚙️
-        </button>
-      </div>
-    </div>
-  </header>
+  <div id="welcomeScreen" class="fixed inset-0 z-[100] flex items-center justify-center bg-gray-900/90 backdrop-blur-lg transition-all duration-1000 cursor-pointer p-4" onclick="dismissWelcome()">
 
-  <!-- =============================================
-       MAIN CONTENT
-       ============================================= -->
-  <main id="main" role="main">
+    <div class="absolute inset-0 bg-gradient-to-br from-blue-600/30 via-purple-600/30 to-rose-500/30 animate-pulse"></div>
 
-    <!-- Filter Bar -->
-    <section id="filter-bar" aria-label="Filter and search papers">
-      <div class="filter-row-1">
-        <div class="search-wrap">
-          <span class="search-icon" aria-hidden="true">🔍</span>
-          <input
-            type="search"
-            id="search-input"
-            placeholder="Search titles, abstracts, supervisors…"
-            aria-label="Search research papers"
-            autocomplete="off"
-          />
-        </div>
+    <div class="relative bg-white/10 dark:bg-gray-800/60 border border-white/20 p-8 md:p-12 rounded-3xl text-center shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)] backdrop-blur-2xl max-w-xl w-full transform hover:scale-[1.02] transition-transform duration-500 overflow-hidden group">
 
-        <div class="seg-control" role="group" aria-label="Filter by category">
-          <button class="seg-btn active" data-cat="All">All</button>
-          <button class="seg-btn" data-cat="Literature">Literature</button>
-          <button class="seg-btn" data-cat="Linguistics">Linguistics</button>
-        </div>
-      </div>
+      <div class="absolute inset-0 bg-gradient-to-tr from-cyan-500/20 via-transparent to-amber-500/20 opacity-70 group-hover:opacity-100 transition-opacity"></div>
 
-      <div class="filter-row-2">
-        <select id="filter-year" class="filter-select" aria-label="Filter by year">
-          <option value="">All Years</option>
-        </select>
+      <div class="relative z-10 flex flex-col items-center">
 
-        <select id="filter-supervisor" class="filter-select" aria-label="Filter by supervisor">
-          <option value="">All Supervisors</option>
-        </select>
+        <div class="flex gap-4 mb-6">
 
-        <select id="filter-topic" class="filter-select" aria-label="Filter by topic">
-          <option value="">All Topics</option>
-        </select>
+          <i class="fa-solid fa-book text-4xl text-cyan-400 drop-shadow-md"></i>
 
-        <div class="filter-meta">
-          <span id="result-count" aria-live="polite"></span>
-          <button id="clear-filters" aria-label="Clear all filters">✕ Clear filters</button>
-          <button id="sort-toggle" aria-label="Toggle sort order">
-            ↕️ <span id="sort-label">Newest first</span>
-          </button>
-        </div>
-      </div>
-    </section>
+          <i class="fa-solid fa-graduation-cap text-5xl text-amber-400 drop-shadow-lg -mt-2"></i>
 
-    <!-- Favourites active bar -->
-    <div id="fav-bar" role="status" aria-live="polite">
-      <span>❤️ Showing your saved favourites</span>
-      <button class="btn btn-secondary btn-sm" id="exit-favs-btn">Exit Favourites</button>
-    </div>
+          <i class="fa-solid fa-microscope text-4xl text-rose-400 drop-shadow-md"></i>
 
-    <!-- Paper Grid -->
-    <section id="paper-grid" aria-label="Research papers" role="list">
-      <!-- Cards injected by JS -->
-      <!-- Empty state -->
-      <div id="empty-state" role="status" aria-live="polite">
-        <div class="empty-illustration" aria-hidden="true">📭</div>
-        <h3>No papers found</h3>
-        <p>Try adjusting your search terms or clearing the active filters.</p>
-        <button class="btn btn-primary" onclick="clearAllFilters()">Clear all filters</button>
-      </div>
-    </section>
+        </div>
 
-  </main>
+        <p class="text-sm md:text-base font-semibold text-amber-300 uppercase tracking-widest mb-1">University of Raparin</p>
 
-  <!-- ===========
+        <p class="text-xs md:text-sm font-medium text-cyan-200 uppercase tracking-widest mb-4">College of Basic Education</p>
+
+        <h1 class="text-3xl md:text-4xl font-extrabold text-white mb-2 tracking-tight drop-shadow-md">English Language Dept.</h1>
+
+        <h2 class="text-xl md:text-2xl font-light text-gray-200 mb-8 tracking-wide">Researches & Books Library</h2>
+
+        <div class="inline-flex items-center gap-3 px-8 py-3.5 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-sm font-bold transition-all shadow-lg shadow-purple-500/30 animate-pulse-once">
+
+          <span>Tap to Enter</span> <i class="fa-solid fa-arrow-right"></i>
+
+        </div>
+
+        <p class="mt-8 text-[11px] text-gray-400/80 font-medium tracking-wider">CREATED BY ENGLISH LANGUAGE DEPARTMENT © 2026</p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <div class="bg-library"></div>
+
+
+
+  <!-- Sticky Header -->
+
+  <header class="sticky top-0 z-40 glass shadow-sm transition-colors">
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="flex justify-between items-center h-16">
+
+        <div class="flex items-center gap-3">
+
+          <i class="fa-solid fa-book-open-reader text-uni-600 dark:text-uni-50 text-2xl"></i>
+
+          <div>
+
+            <h1 class="font-bold text-lg leading-tight">English Dept Library</h1>
+
+            <p class="text-xs text-gray-500 dark:text-gray-400" id="liveStats">Loading papers...</p>
+
+          </div>
+
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-4">
+
+          <button onclick="toggleFavView()" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-100 transition">
+
+            <i class="fa-solid fa-heart"></i>
+
+            <span class="text-sm font-medium hidden sm:inline">Favs (<span id="favCount">0</span>)</span>
+
+          </button>
+
+          <button onclick="openAdminLogin()" class="p-2 text-gray-500 hover:text-gray-900 dark:hover:text-white transition" title="Admin Panel">
+
+            <i class="fa-solid fa-user-shield"></i>
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </header>
+
+
+
+  <!-- Floating Background Music Player -->
+
+  <div class="fixed bottom-6 left-6 z-50 glass rounded-2xl p-3 shadow-lg border border-gray-200/50 dark:border-gray-700/50 flex items-center gap-3 transition-all max-w-xs duration-300">
+
+    <button onclick="toggleBackgroundMusic()" id="musicPlayBtn" class="w-10 h-10 rounded-full bg-uni-600 text-white flex items-center justify-center shadow-md hover:bg-uni-700 transition active:scale-95">
+
+      <i class="fa-solid fa-play ml-0.5" id="musicBtnIcon"></i>
+
+    </button>
+
+    <div>
+
+      <p class="text-xs font-bold text-gray-900 dark:text-white">Library Ambient</p>
+
+      <div class="flex items-center gap-1.5 mt-0.5">
+
+        <div class="flex items-end gap-0.5 h-4 w-5 mr-1" id="audioVisualizer" style="display: none;">
+
+          <div class="visualizer-bar"></div>
+
+          <div class="visualizer-bar"></div>
+
+          <div class="visualizer-bar"></div>
+
+          <div class="visualizer-bar"></div>
+
+        </div>
+
+        <span class="text-[10px] text-gray-500 dark:text-gray-400 font-medium" id="musicStatus">Background Music</span>
+
+      </div>
+
+    </div>
+
+    <audio id="bgAudio" loop>
+
+      <source src="https://www.dropbox.com/scl/fi/6f6d9rpfxoztuw9khrp1t/5-Minute-Timer-Relaxing-Music-with-Ocean-Waves.mp3?rlkey=v7lejh79kj1hvrp3b43d1vafs&st=im62zjvj&raw=1" type="audio/mpeg">
+
+    </audio>
+
+  </div>
+
+
+
+  <!-- Main Interface -->
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" id="mainApp">
+
+    
+
+    <!-- Controls Section -->
+
+    <div class="glass rounded-2xl p-4 sm:p-6 mb-8 shadow-sm">
+
+      <div class="flex flex-col lg:flex-row gap-4 mb-4">
+
+        <!-- Search -->
+
+        <div class="flex-1 relative">
+
+          <i class="fa-solid fa-search absolute left-4 top-3.5 text-gray-400"></i>
+
+          <input type="text" id="searchInput" placeholder="Search titles, authors, or abstracts..." class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white/50 dark:bg-gray-800/50 focus:ring-2 focus:ring-uni-600 outline-none transition">
+
+        </div>
+
+        
+
+        <!-- Category Segmented Control -->
+
+        <div class="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-xl shrink-0" id="categoryFilter">
+
+          <button class="cat-btn active px-4 py-2 rounded-lg text-sm font-medium bg-white dark:bg-gray-700 shadow-sm transition" data-cat="All">All</button>
+
+          <button class="cat-btn px-4 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-900 dark:hover:text-white transition" data-cat="Literature">Literature</button>
+
+          <button class="cat-btn px-4 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-900 dark:hover:text-white transition" data-cat="Linguistics">Linguistics</button>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- Dropdown Filters -->
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+        <select id="yearFilter" class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white/50 dark:bg-gray-800/50 outline-none"><option value="All">All Years</option></select>
+
+        <select id="supervisorFilter" class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white/50 dark:bg-gray-800/50 outline-none"><option value="All">All Supervisors</option></select>
+
+        <div class="flex gap-2">
+
+          <button onclick="toggleSort()" class="flex-1 p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white/50 dark:bg-gray-800/50 hover:bg-gray-50 dark:hover:bg-gray-700 transition flex justify-between items-center">
+
+            <span id="sortLabel">Newest First</span> <i class="fa-solid fa-sort"></i>
+
+          </button>
+
+          <button onclick="resetFilters()" class="px-4 p-3 rounded-xl bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 transition text-gray-700 dark:text-gray-200" title="Clear Filters">
+
+            <i class="fa-solid fa-rotate-left"></i>
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- Active Favourites Toolbar -->
+
+    <div id="favToolbar" class="hidden glass rounded-xl p-4 mb-6 flex justify-between items-center border-l-4 border-red-500 fade-in">
+
+      <div>
+
+        <h3 class="font-bold">Viewing Favourites</h3>
+
+        <p class="text-sm text-gray-500 dark:text-gray-400">You are only seeing your saved papers.</p>
+
+      </div>
+
+      <button onclick="downloadFavouritesPDF()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg shadow transition text-sm flex items-center gap-2">
+
+        <i class="fa-solid fa-file-pdf"></i> Export PDF
+
+      </button>
+
+    </div>
+
+
+
+    <!-- Results Grid -->
+
+    <div id="resultsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- Injected dynamically via script -->
+
+    </div>
+
+
+
+    <!-- Empty State -->
+
+    <div id="emptyState" class="hidden py-20 text-center fade-in">
+
+      <i class="fa-solid fa-folder-open text-6xl text-gray-300 dark:text-gray-600 mb-4"></i>
+
+      <h3 class="text-xl font-bold text-gray-700 dark:text-gray-300">No papers found</h3>
+
+      <p class="text-gray-500 mt-2">Try adjusting your filters or search terms.</p>
+
+      <button onclick="resetFilters()" class="mt-4 px-6 py-2 bg-uni-600 text-white rounded-lg hover:bg-uni-700 transition">Clear Filters</button>
+
+    </div>
+
+  </main>
+
+
+
+  <!-- ================= MODALS ================= -->
+
+  
+
+  <!-- Paper Details Modal -->
+
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-gray-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+
+    <div class="glass w-full max-w-2xl rounded-2xl overflow-hidden shadow-2xl fade-in max-h-[90vh] flex flex-col">
+
+      <div class="p-6 overflow-y-auto flex-1" id="detailContent"></div>
+
+      <div class="p-4 border-t border-gray-200 dark:border-gray-700 flex gap-3 justify-end bg-gray-50/50 dark:bg-gray-800/50">
+
+        <button onclick="closeModal('detailModal')" class="px-5 py-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition font-medium">Close</button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- Email Request Modal -->
+
+  <div id="requestModal" class="fixed inset-0 z-[60] hidden bg-gray-900/60 backdrop-blur-md flex items-center justify-center p-4">
+
+    <div class="glass w-full max-w-md rounded-2xl p-6 shadow-2xl fade-in max-h-[90vh] overflow-y-auto">
+
+      <h3 class="text-lg font-bold mb-1">Request Full PDF</h3>
+
+      <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">Fill out the details below. Admin approval is required.</p>
+
+      
+
+      <div class="space-y-3 mb-5">
+
+        <input type="text" id="reqFullName" placeholder="Your Full Name" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm outline-none focus:ring-2 focus:ring-uni-600">
+
+        <input type="email" id="requestEmail" placeholder="Email Address" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm outline-none focus:ring-2 focus:ring-uni-600">
+
+        <select id="reqStage" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm outline-none focus:ring-2 focus:ring-uni-600">
+
+          <option value="" disabled selected>Select Your Stage</option>
+
+          <option value="1st Stage">1st Stage</option>
+
+          <option value="2nd Stage">2nd Stage</option>
+
+          <option value="3rd Stage">3rd Stage</option>
+
+          <option value="4th Stage">4th Stage</option>
+
+          <option value="Master/Alumni">Master Student / Alumni</option>
+
+          <option value="Teacher/Staff">Teacher / Staff</option>
+
+        </select>
+
+        <textarea id="reqReason" placeholder="Why do you need this research paper?" rows="2" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm outline-none focus:ring-2 focus:ring-uni-600"></textarea>
+
+      </div>
+
+
+
+      <div class="flex gap-3 justify-end border-t border-gray-200 dark:border-gray-700 pt-4">
+
+        <button onclick="closeModal('requestModal')" class="px-4 py-2 text-sm rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition">Cancel</button>
+
+        <button onclick="sendDownloadRequest(event)" class="px-4 py-2 text-sm rounded-lg bg-uni-600 text-white hover:bg-uni-700 transition shadow-md">Submit Request</button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- Admin Login Modal -->
+
+  <div id="loginModal" class="fixed inset-0 z-50 hidden bg-gray-900/60 backdrop-blur-md flex items-center justify-center p-4">
+
+    <div class="glass w-full max-w-sm rounded-2xl p-6 shadow-2xl fade-in text-center">
+
+      <i class="fa-solid fa-lock text-4xl text-gray-400 mb-4"></i>
+
+      <h3 class="text-xl font-bold mb-4">Admin Access</h3>
+
+      <input type="password" id="adminPwd" placeholder="Enter Admin Password" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 mb-4 text-center outline-none focus:ring-2 focus:ring-gray-800">
+
+      <button id="loginBtn" onclick="doAdminLogin()" class="w-full py-3 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold hover:bg-gray-800 transition">Login</button>
+
+      <button onclick="closeModal('loginModal')" class="mt-3 text-sm text-gray-500">Cancel</button>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- Admin Dashboard -->
+
+  <div id="adminDashboard" class="hidden max-w-5xl mx-auto px-4 py-8 fade-in">
+
+    <div class="flex justify-between items-center mb-8 glass p-4 rounded-2xl">
+
+      <div>
+
+        <h2 class="text-2xl font-bold">Admin Dashboard</h2>
+
+        <p class="text-sm text-gray-500" id="adminStats">Loading stats...</p>
+
+      </div>
+
+      <button onclick="logoutAdmin()" class="px-4 py-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition font-medium"><i class="fa-solid fa-sign-out-alt"></i> Logout</button>
+
+    </div>
+
+
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+      <!-- Settings & Form Panel -->
+
+      <div class="glass rounded-2xl p-6 h-fit">
+
+        <h3 class="font-bold mb-4 border-b border-gray-200 dark:border-gray-700 pb-2">Global Settings</h3>
+
+        <div class="flex items-center justify-between mb-6">
+
+          <span class="text-sm font-medium">Public PDF Viewing</span>
+
+          <label class="relative inline-flex items-center cursor-pointer">
+
+            <input type="checkbox" id="pdfToggle" class="sr-only peer" onchange="toggleGlobalPdf()">
+
+            <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500"></div>
+
+          </label>
+
+        </div>
+
+        
+
+        <h3 class="font-bold mb-4 border-b border-gray-200 dark:border-gray-700 pb-2">Add New Research</h3>
+
+        <div class="space-y-3 text-sm">
+
+          <div class="grid grid-cols-2 gap-3">
+
+            <input type="text" id="newYear" placeholder="Year (e.g. 2025-2026)" class="w-full p-2 rounded bg-white/50 dark:bg-gray-800/50 border outline-none">
+
+            <select id="newCat" class="w-full p-2 rounded bg-white/50 dark:bg-gray-800/50 border outline-none">
+
+              <option value="Literature">Literature</option>
+
+              <option value="Linguistics">Linguistics</option>
+
+            </select>
+
+          </div>
+
+          <input type="text" id="newSup" placeholder="Supervisor Name" class="w-full p-2 rounded bg-white/50 dark:bg-gray-800/50 border outline-none">
+
+          <div class="grid grid-cols-3 gap-2">
+
+            <input type="text" id="newS1" placeholder="Student 1" class="w-full p-2 rounded bg-white/50 dark:bg-gray-800/50 border outline-none">
+
+            <input type="text" id="newS2" placeholder="Student 2" class="w-full p-2 rounded bg-white/50 dark:bg-gray-800/50 border outline-none">
+
+            <input type="text" id="newS3" placeholder="Student 3" class="w-full p-2 rounded bg-white/50 dark:bg-gray-800/50 border outline-none">
+
+          </div>
+
+          <input type="text" id="newTopic" placeholder="Research Topic" class="w-full p-2 rounded bg-white/50 dark:bg-gray-800/50 border outline-none">
+
+          <textarea id="newAbstract" placeholder="Abstract / Summary..." rows="3" class="w-full p-2 rounded bg-white/50 dark:bg-gray-800/50 border outline-none"></textarea>
+
+          <input type="text" id="newFile" placeholder="Drive File ID" class="w-full p-2 rounded bg-white/50 dark:bg-gray-800/50 border outline-none">
+
+          <button id="addResearchBtn" onclick="addResearch()" class="w-full py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition font-bold">Add Record</button>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- Requests Panel -->
+
+      <div class="lg:col-span-2 glass rounded-2xl p-6">
+
+        <div class="flex justify-between items-center mb-4 border-b border-gray-200 dark:border-gray-700 pb-2">
+
+          <h3 class="font-bold">Pending Download Requests</h3>
+
+          <button id="refreshReqsBtn" onclick="refreshRequests()" class="text-sm px-3 py-1 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded-lg transition flex items-center gap-2 text-gray-700 dark:text-gray-200 font-medium">
+
+            <i class="fa-solid fa-arrows-rotate" id="refreshIcon"></i> Refresh
+
+          </button>
+
+        </div>
+
+        <div id="requestList" class="space-y-3">
+
+          <!-- Injected dynamically via JS -->
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+
+
+  <!-- ================= SCRIPTS ================= -->
+
+  <script>
+
+    // State Management
+
+    let ALL_PAPERS = [];
+
+    let FILTERED_PAPERS = [];
+
+    let FAVOURITES = JSON.parse(localStorage.getItem('englishLibFavs') || '[]');
+
+    let PENDING_REQUESTS = []; // Safely stores requests fetched from the backend to avoid complex JS string escaping issues
+
+    let PDF_ENABLED = true;
+
+    let IS_FAV_VIEW = false;
+
+    let SORT_NEWEST = true;
+
+    let ADMIN_PWD = '';
+
+    
+
+    // Request State
+
+    let activeRequestFileId = '';
+
+    let activeRequestTitle = '';
+
+
+
+    // Welcome Screen & Audio Initialization
+
+    function dismissWelcome() {
+
+      const welcome = document.getElementById('welcomeScreen');
+
+      if (!welcome) return;
+
+      
+
+      // Remove scroll lock
+
+      document.body.classList.remove('overflow-hidden');
+
+      
+
+      // Fade out and remove
+
+      welcome.style.opacity = '0';
+
+      setTimeout(() => welcome.remove(), 1000);
+
+    }
+
+
+
+    // Initialization
+
+    document.addEventListener('DOMContentLoaded', () => {
+
+      // Auto-dismiss welcome screen after 3 seconds if they don't tap
+
+      setTimeout(() => {
+
+        if (document.getElementById('welcomeScreen')) dismissWelcome();
+
+      }, 3000);
+
+
+
+      updateFavCount();
+
+      showToast("Loading library database...", "info");
+
+      google.script.run
+
+        .withSuccessHandler(initApp)
+
+        .withFailureHandler(err => showToast("Error loading data", "error"))
+
+        .getAppData();
+
+      
+
+      // Debounce Search Setup
+
+      let timeout;
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+
+        clearTimeout(timeout);
+
+        timeout = setTimeout(applyFilters, 400);
+
+      });
+
+
+
+      // Category Setup
+
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+
+        btn.addEventListener('click', (e) => {
+
+          document.querySelectorAll('.cat-btn').forEach(b => {
+
+            b.classList.remove('bg-white', 'dark:bg-gray-700', 'shadow-sm', 'active');
+
+            b.classList.add('text-gray-500');
+
+          });
+
+          e.target.classList.remove('text-gray-500');
+
+          e.target.classList.add('bg-white', 'dark:bg-gray-700', 'shadow-sm', 'active');
+
+          applyFilters();
+
+        });
+
+      });
+
+
+
+      // Select Dropdowns Setup
+
+      document.getElementById('yearFilter').addEventListener('change', applyFilters);
+
+      document.getElementById('supervisorFilter').addEventListener('change', applyFilters);
+
+    });
+
+
+
+    // Background Music Controls
+
+    function toggleBackgroundMusic() {
+
+      const audio = document.getElementById('bgAudio');
+
+      const icon = document.getElementById('musicBtnIcon');
+
+      const statusText = document.getElementById('musicStatus');
+
+      const visualizer = document.getElementById('audioVisualizer');
+
+
+
+      if (audio.paused) {
+
+        audio.volume = 0.5; // Library volume
+
+        audio.play().then(() => {
+
+          icon.className = "fa-solid fa-pause";
+
+          statusText.innerText = "Playing Audio";
+
+          visualizer.style.display = "flex";
+
+        }).catch(err => {
+
+          console.error("Audio error:", err);
+
+          showToast("Click the background screen once, then try playing again.", "error");
+
+        });
+
+      } else {
+
+        audio.pause();
+
+        icon.className = "fa-solid fa-play ml-0.5";
+
+        statusText.innerText = "Audio Paused";
+
+        visualizer.style.display = "none";
+
+      }
+
+    }
+
+
+
+    function initApp(response) {
+
+      ALL_PAPERS = response.papers;
+
+      PDF_ENABLED = response.pdfEnabled;
+
+      
+
+      // Populate Dropdowns
+
+      const years = [...new Set(ALL_PAPERS.map(p => p.year))].filter(y => y !== 'N/A' && y !== '').sort().reverse();
+
+      const sups = [...new Set(ALL_PAPERS.map(p => p.supervisor))].filter(s => s !== 'Unknown' && s !== '').sort();
+
+      
+
+      const yrSel = document.getElementById('yearFilter');
+
+      yrSel.innerHTML = '<option value="All">All Years</option>';
+
+      years.forEach(y => yrSel.innerHTML += `<option value="${y}">${y}</option>`);
+
+      
+
+      const supSel = document.getElementById('supervisorFilter');
+
+      supSel.innerHTML = '<option value="All">All Supervisors</option>';
+
+      sups.forEach(s => supSel.innerHTML += `<option value="${s}">${s}</option>`);
+
+
+
+      applyFilters();
+
+    }
+
+
+
+    // ================= DATA RENDERING =================
+
+    function applyFilters() {
+
+      const search = document.getElementById('searchInput').value.toLowerCase();
+
+      const cat = document.querySelector('.cat-btn.active').dataset.cat;
+
+      const year = document.getElementById('yearFilter').value;
+
+      const sup = document.getElementById('supervisorFilter').value;
+
+
+
+      FILTERED_PAPERS = ALL_PAPERS.filter(p => {
+
+        if (IS_FAV_VIEW && !FAVOURITES.includes(p.id)) return false;
+
+        if (cat !== 'All' && p.category !== cat) return false;
+
+        if (year !== 'All' && String(p.year) !== year) return false;
+
+        if (sup !== 'All' && p.supervisor !== sup) return false;
+
+        
+
+        if (search) {
+
+          const text = `${p.topic} ${p.supervisor} ${p.students} ${p.abstract}`.toLowerCase();
+
+          if (!text.includes(search)) return false;
+
+        }
+
+        return true;
+
+      });
+
+
+
+      // Sort
+
+      FILTERED_PAPERS.sort((a, b) => {
+
+        let valA = parseInt(a.year) || 0;
+
+        let valB = parseInt(b.year) || 0;
+
+        return SORT_NEWEST ? valB - valA : valA - valB;
+
+      });
+
+
+
+      document.getElementById('liveStats').innerText = `Showing ${FILTERED_PAPERS.length} of ${ALL_PAPERS.length} papers`;
+
+      renderGrid();
+
+    }
+
+
+
+    function renderGrid() {
+
+      const grid = document.getElementById('resultsGrid');
+
+      const empty = document.getElementById('emptyState');
+
+      
+
+      grid.innerHTML = '';
+
+      if (FILTERED_PAPERS.length === 0) {
+
+        grid.classList.add('hidden');
+
+        empty.classList.remove('hidden');
+
+        return;
+
+      }
+
+      
+
+      grid.classList.remove('hidden');
+
+      empty.classList.add('hidden');
+
+
+
+      let html = '';
+
+      FILTERED_PAPERS.forEach(p => {
+
+        const isFav = FAVOURITES.includes(p.id);
+
+        const studentList = p.students.split(',').map(s => s.trim()).filter(s => s !== '');
+
+        
+
+        html += `
+
+          <div class="glass rounded-2xl p-5 flex flex-col hover:-translate-y-1 transition duration-300 shadow-sm fade-in h-full">
+
+            <div class="flex justify-between items-start mb-3">
+
+              <span class="px-3 py-1 rounded-full text-[11px] font-bold tracking-wide bg-uni-100 text-uni-900 dark:bg-uni-900/50 dark:text-uni-100 uppercase">${p.category}</span>
+
+              <button onclick="toggleFav(${p.id}, event)" class="text-xl ${isFav ? 'text-red-500' : 'text-gray-300 dark:text-gray-600 hover:text-red-400'} transition">
+
+                <i class="fa-${isFav ? 'solid' : 'regular'} fa-heart"></i>
+
+              </button>
+
+            </div>
+
+            
+
+            <h3 class="font-bold text-lg leading-snug mb-2 line-clamp-2 text-gray-900 dark:text-white" dir="auto">${p.topic}</h3>
+
+            <p class="text-sm text-gray-500 dark:text-gray-400 mb-4 line-clamp-2 flex-1" dir="auto">${p.abstract || 'No abstract available.'}</p>
+
+            
+
+            <div class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800/60 dark:to-gray-900/60 rounded-xl p-4 mb-4 border border-gray-200/60 dark:border-gray-700/60 text-left shadow-inner">
+
+              <div class="flex flex-col gap-3">
+
+                 <div class="flex items-start gap-3">
+
+                    <div class="mt-0.5 w-7 h-7 rounded-full bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center shrink-0 shadow-sm border border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400">
+
+                      <i class="fa-solid fa-chalkboard-user text-xs"></i>
+
+                    </div>
+
+                    <div>
+
+                      <p class="text-[10px] font-bold tracking-wider text-blue-500 dark:text-blue-400 uppercase mb-0.5">Supervisor</p>
+
+                      <p class="text-[15px] font-semibold text-gray-900 dark:text-white" style="font-family: 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;" dir="auto">${p.supervisor}</p>
+
+                    </div>
+
+                 </div>
+
+                 
+
+                 <div class="flex items-start gap-3">
+
+                    <div class="mt-0.5 w-7 h-7 rounded-full bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center shrink-0 shadow-sm border border-purple-200 dark:border-purple-800 text-purple-600 dark:text-purple-400">
+
+                      <i class="fa-solid fa-users text-xs"></i>
+
+                    </div>
+
+                    <div class="w-full">
+
+                      <p class="text-[10px] font-bold tracking-wider text-purple-500 dark:text-purple-400 uppercase mb-1">Researchers</p>
+
+                      <ul class="text-[14px] leading-relaxed font-medium text-gray-700 dark:text-gray-200 list-none pl-0 space-y-1.5" style="font-family: 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;" dir="auto">
+
+                         ${studentList.map((s, i) => {
+
+                            const colors = ['text-rose-500', 'text-amber-500', 'text-emerald-500', 'text-cyan-500', 'text-indigo-500'];
+
+                            const bgColors = ['bg-rose-100 dark:bg-rose-900/30', 'bg-amber-100 dark:bg-amber-900/30', 'bg-emerald-100 dark:bg-emerald-900/30', 'bg-cyan-100 dark:bg-cyan-900/30', 'bg-indigo-100 dark:bg-indigo-900/30'];
+
+                            const color = colors[i % colors.length];
+
+                            const bg = bgColors[i % bgColors.length];
+
+                            return `<li class="flex items-center gap-2.5"><span class="${bg} ${color} w-5 h-5 rounded-full flex items-center justify-center shadow-sm text-[8px] shrink-0"><i class="fa-solid fa-user"></i></span> <span>${s}</span></li>`;
+
+                         }).join('')}
+
+                      </ul>
+
+                    </div>
+
+                 </div>
+
+              </div>
+
+
+
+              <div class="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700 flex justify-between items-center text-xs text-gray-500 dark:text-gray-400 font-medium">
+
+                 <span class="uppercase tracking-wider text-[10px] font-bold">Published Year</span>
+
+                 <span class="px-2.5 py-1 rounded-md bg-white dark:bg-gray-800 shadow-sm border border-gray-200 dark:border-gray-700 font-bold text-gray-800 dark:text-gray-200">${p.year}</span>
+
+              </div>
+
+            </div>
+
+            
+
+            <button onclick="openPaperDetail(${p.id})" class="w-full py-2.5 rounded-xl bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 hover:bg-gray-800 dark:hover:bg-gray-200 transition font-semibold text-sm shadow-sm">
+
+              View Details
+
+            </button>
+
+          </div>
+
+        `;
+
+      });
+
+      grid.innerHTML = html;
+
+    }
+
+
+
+    function toggleSort() {
+
+      SORT_NEWEST = !SORT_NEWEST;
+
+      document.getElementById('sortLabel').innerText = SORT_NEWEST ? 'Newest First' : 'Oldest First';
+
+      applyFilters();
+
+    }
+
+
+
+    function resetFilters() {
+
+      document.getElementById('searchInput').value = '';
+
+      document.getElementById('yearFilter').value = 'All';
+
+      document.getElementById('supervisorFilter').value = 'All';
+
+      document.querySelector('[data-cat="All"]').click();
+
+    }
+
+
+
+    // ================= MODALS & DETAILS =================
+
+    function openPaperDetail(id) {
+
+      const p = ALL_PAPERS.find(x => x.id === id);
+
+      if (!p) return;
+
+
+
+      let actionHtml = '';
+
+      if (!p.fileId) {
+
+        actionHtml = `<div class="px-4 py-3 bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 rounded-xl text-sm font-medium w-full text-center"><i class="fa-solid fa-triangle-exclamation"></i> File not available in archive</div>`;
+
+      } else {
+
+        if (PDF_ENABLED) {
+
+          actionHtml += ` 
+
